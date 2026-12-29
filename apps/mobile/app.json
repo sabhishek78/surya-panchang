@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "Surya Panchang",
+    "slug": "surya-panchang",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#FAF6EE",
+    "splash": {
+      "backgroundColor": "#FAF6EE"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "app.suryapanchang.mobile"
+    },
+    "android": {
+      "package": "app.suryapanchang.mobile",
+      "adaptiveIcon": {
+        "backgroundColor": "#C2410C"
+      }
+    }
+  }
+}

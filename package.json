@@ -1,0 +1,19 @@
+{
+  "name": "surya-panchang",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Offline-first Vedic Panchang, Jyotish, and Hindu Calendar monorepo (shared engine + React Web PWA + React Native Expo App)",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build:core": "npm run build -w @surya/panchang-core",
+    "test:core": "npm run test -w @surya/panchang-core",
+    "dev:web": "npm run build:core && npm run dev -w @surya/web",
+    "build:web": "npm run build:core && npm run build -w @surya/web",
+    "start:mobile": "npm run build:core && npm run start -w @surya/mobile",
+    "typecheck:mobile": "npm run build:core && npm run typecheck -w @surya/mobile",
+    "verify": "npm run build:core && npm run test:core && npm run build -w @surya/web && npm run typecheck -w @surya/mobile"
+  }
+}

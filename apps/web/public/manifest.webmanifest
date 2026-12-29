@@ -1,0 +1,17 @@
+{
+  "name": "Surya Panchang",
+  "short_name": "Panchang",
+  "description": "Ad-free offline-first Vedic Panchang, Muhurat Timeline, Festivals, Kundali & Daily Sankalpa.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF6EE",
+  "theme_color": "#C2410C",
+  "icons": [
+    {
+      "src": "/sun-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
