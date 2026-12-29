@@ -101,7 +101,7 @@ export function computeMuhuratWindows(
     },
   ];
 
-  // Amrit Kaal derived from active Nakshatra duration
+  // Amrit Kaal & Varjyam (Tyajya Kala) derived from active Nakshatra duration
   const nakMeta = NAKSHATRA_META[activeNakshatra.index];
   if (nakMeta) {
     const nakDur = activeNakshatra.endTime.getTime() - activeNakshatra.startTime.getTime();
@@ -115,6 +115,18 @@ export function computeMuhuratWindows(
       startTime: new Date(amritStartMs),
       endTime: new Date(amritEndMs),
       description: `Nectar window of ${nakMeta.name} Nakshatra—ideal for auspicious beginnings.`,
+    });
+
+    const varjyamStartMs = activeNakshatra.startTime.getTime() + (nakMeta.varjyamGhati / 60) * nakDur;
+    const varjyamEndMs = varjyamStartMs + (4 / 60) * nakDur;
+    windows.push({
+      id: 'varjyam',
+      name: 'Varjyam (Tyajya)',
+      sanskrit: 'वर्ज्यम् / त्याज्य काल',
+      kind: 'inauspicious',
+      startTime: new Date(varjyamStartMs),
+      endTime: new Date(varjyamEndMs),
+      description: `Inauspicious 4-ghati portion of ${nakMeta.name} Nakshatra—traditionally avoided for new starts.`,
     });
   }
 

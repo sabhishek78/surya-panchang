@@ -13,6 +13,8 @@ export const OnboardingModal: React.FC = () => {
     setCalendarSystem,
     sampradaya,
     setSampradaya,
+    sunriseMode,
+    setSunriseMode,
     addProfile,
   } = useApp();
 
@@ -133,6 +135,30 @@ export const OnboardingModal: React.FC = () => {
                       <div className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>
                         {samp === 'smarta' ? 'Householder' : 'Dashami-free Shuddha'}
                       </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <div className="text-xs font-semibold mb-1.5" style={{ color: 'var(--ink-muted)' }}>Sunrise Calculation</div>
+                <div className="grid grid-cols-2 gap-2">
+                  {([
+                    ['upper-limb', 'Upper Limb', 'Standard / refraction'],
+                    ['disc-center', 'Disc Center', 'Madhya Bimba (~2m later)'],
+                  ] as const).map(([id, title, sub]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => setSunriseMode(id)}
+                      className="p-3 rounded-xl border text-left text-sm cursor-pointer"
+                      style={{
+                        borderColor: sunriseMode === id ? 'var(--accent)' : 'var(--card-border)',
+                        background: sunriseMode === id ? 'var(--accent-soft)' : 'var(--bg-subtle)',
+                      }}
+                    >
+                      <div className="font-semibold">{title}</div>
+                      <div className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>{sub}</div>
                     </button>
                   ))}
                 </div>

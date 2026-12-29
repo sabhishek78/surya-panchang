@@ -12,9 +12,23 @@ import { useApp } from '../context/AppContext';
 import { downloadTextFile, fmtShortDate } from '../utils/format';
 
 export const FamilySankalpaPage: React.FC = () => {
-  const { panchangDay, location, profiles, addProfile, removeProfile, activeProfile, setActiveProfileId } = useApp();
+  const {
+    panchangDay,
+    location,
+    now,
+    gotra,
+    setGotra,
+    devoteeName,
+    setDevoteeName,
+    profiles,
+    addProfile,
+    removeProfile,
+    activeProfile,
+    setActiveProfileId,
+  } = useApp();
   const [script, setScript] = useState<'devanagari' | 'iast' | 'english'>('devanagari');
   const [copied, setCopied] = useState(false);
+  const [useLiveMoment, setUseLiveMoment] = useState(true);
 
   // Audio playback state (chunked speechSynthesis for reliable pause/resume & live volume)
   const [speechState, setSpeechState] = useState<'idle' | 'playing' | 'paused'>('idle');
@@ -36,7 +50,15 @@ export const FamilySankalpaPage: React.FC = () => {
   const [shraddhaPaksha, setShraddhaPaksha] = useState<'Shukla' | 'Krishna'>('Krishna');
   const [shraddhaTithi, setShraddhaTithi] = useState(5);
 
-  const sankalpa = useMemo(() => generateDailySankalpa(panchangDay), [panchangDay]);
+  const sankalpa = useMemo(
+    () =>
+      generateDailySankalpa(panchangDay, {
+        atTime: useLiveMoment ? now : undefined,
+        gotra,
+        devoteeName,
+      }),
+    [panchangDay, useLiveMoment, now, gotra, devoteeName]
+  );
   const anniversaries = useMemo(
     () => findNextLunarAnniversaries(profiles, location, new Date()),
     [profiles, location]
@@ -214,6 +236,41 @@ export const FamilySankalpaPage: React.FC = () => {
           </div>
         </div>
 
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-4 text-xs">
+          <input
+            type="text"
+            placeholder="Gotra (optional, stored locally)"
+            value={gotra}
+            onChange={(e) => setGotra(e.target.value)}
+            className="p-2.5 rounded-xl border"
+            style={{ background: 'var(--bg-subtle)', borderColor: 'var(--card-border)', color: 'var(--ink)' }}
+          />
+          <input
+            type="text"
+            placeholder="Your Name (optional)"
+            value={devoteeName}
+            onChange={(e) => setDevoteeName(e.target.value)}
+            className="p-2.5 rounded-xl border"
+            style={{ background: 'var(--bg-subtle)', borderColor: 'var(--card-border)', color: 'var(--ink)' }}
+          />
+          <button
+            type="button"
+            onClick={() => setUseLiveMoment((v) => !v)}
+            className="px-3 py-2 rounded-xl border font-semibold cursor-pointer"
+            style={{
+              background: useLiveMoment ? 'var(--good-soft)' : 'var(--bg-subtle)',
+              borderColor: useLiveMoment ? 'var(--good)' : 'var(--card-border)',
+              color: useLiveMoment ? 'var(--good)' : 'var(--ink-muted)',
+            }}
+          >
+            {useLiveMoment ? '● Live Tatkalika Limbs' : 'Sunrise Limbs'}
+          </button>
+        </div>
+
+        <div className="text-[11px] mb-2.5 font-mono" style={{ color: 'var(--ink-muted)' }}>
+          Kaliyuga {sankalpa.kaliYugaYear} · Surya in {sankalpa.suryaRashi} · Guru in {sankalpa.guruRashi} · {sankalpa.components.tithi} · {sankalpa.components.nakshatra}
+        </div>
+
         <div
           className={`p-5 rounded-2xl border leading-relaxed text-base sm:text-lg ${script === 'devanagari' ? 'font-devanagari' : ''}`}
           style={{ background: 'var(--bg-subtle)', borderColor: 'var(--card-border)' }}
@@ -324,11 +381,11 @@ export const FamilySankalpaPage: React.FC = () => {
           <div className="flex flex-wrap items-center gap-3">
             <label className="inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer">
               <input type="radio" checked={!isShraddha} onChange={() => setIsShraddha(false)} />
-              Living Member (Vedic Birthday + Tarabala)
+              Living Member (Janma Tithi + Tarabala)
             </label>
             <label className="inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer">
               <input type="radio" checked={isShraddha} onChange={() => setIsShraddha(true)} />
-              Ancestor (Annual Shraddha Tithi)
+              Ancestor (Shraddha · Aparahna Vyapini rule)
             </label>
           </div>
 
@@ -419,7 +476,7 @@ export const FamilySankalpaPage: React.FC = () => {
                       {item.profile.name}
                       <span className="text-xs font-medium opacity-75">({item.profile.relation})</span>
                       <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full" style={{ background: 'var(--card)', color: item.kind === 'shraddha' ? 'var(--gold)' : 'var(--accent)' }}>
-                        {item.kind === 'shraddha' ? 'Shraddha Tithi' : 'Vedic Birthday'}
+                        {item.kind === 'shraddha' ? 'Shraddha (Aparahna)' : 'Janma Tithi'}
                       </span>
                     </div>
                     <div className="text-xs mt-0.5" style={{ color: 'var(--ink-muted)' }}>

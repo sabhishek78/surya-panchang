@@ -24,7 +24,7 @@ export const DayArcTimeline: React.FC<Props> = ({ day, now }) => {
     (m) => m.endTime.getTime() > startMs && m.startTime.getTime() < endMs
   );
 
-  const primaryRowIds = new Set(['abhijit-muhurta', 'amrit-kaal', 'rahu-kaal', 'yamaganda', 'gulika-kaal', 'godhuli-muhurta', 'nishita-kaal']);
+  const primaryRowIds = new Set(['abhijit-muhurta', 'amrit-kaal', 'varjyam', 'rahu-kaal', 'yamaganda', 'gulika-kaal', 'godhuli-muhurta', 'nishita-kaal']);
   const highlightWindows = visibleWindows.filter((m) => primaryRowIds.has(m.id));
 
   return (

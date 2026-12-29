@@ -4,11 +4,30 @@ import type { KundaliChart } from '@surya/panchang-core';
 interface Props {
   chart: KundaliChart;
   style: 'north' | 'south';
-  division: 'D1' | 'D9';
+  division: 'D1' | 'D9' | 'D3' | 'D20' | 'D30';
 }
 
+const DIVISION_LABELS: Record<Props['division'], string> = {
+  D1: 'Rashi (D1)',
+  D9: 'Navamsha (D9)',
+  D3: 'Drekkana (D3)',
+  D20: 'Vimshamsha (D20)',
+  D30: 'Trimshamsha (D30)',
+};
+
 export const KundaliSvg: React.FC<Props> = ({ chart, style, division }) => {
-  const lagnaRashi = division === 'D1' ? chart.lagna.rashiIndex : chart.lagna.d9RashiIndex;
+  const getRashi = (obj: { rashiIndex: number; d9RashiIndex: number; d3RashiIndex: number; d20RashiIndex: number; d30RashiIndex: number }) =>
+    division === 'D1'
+      ? obj.rashiIndex
+      : division === 'D9'
+      ? obj.d9RashiIndex
+      : division === 'D3'
+      ? obj.d3RashiIndex
+      : division === 'D20'
+      ? obj.d20RashiIndex
+      : obj.d30RashiIndex;
+
+  const lagnaRashi = getRashi(chart.lagna);
 
   // Group planet labels by house (1..12) for North or by rashiIndex (0..11) for South
   const byHouse: Record<number, string[]> = {};
@@ -17,7 +36,7 @@ export const KundaliSvg: React.FC<Props> = ({ chart, style, division }) => {
   for (let i = 0; i < 12; i++) byRashi[i] = [];
 
   for (const g of chart.grahas) {
-    const r = division === 'D1' ? g.rashiIndex : g.d9RashiIndex;
+    const r = getRashi(g);
     const h = ((r - lagnaRashi + 12) % 12) + 1;
     const lbl = g.isRetrograde && g.id !== 'Rahu' && g.id !== 'Ketu' ? `${g.short}*` : g.short;
     byHouse[h].push(lbl);
@@ -75,7 +94,7 @@ export const KundaliSvg: React.FC<Props> = ({ chart, style, division }) => {
           );
         })}
         <text x="180" y="172" textAnchor="middle" fontSize="16" fontWeight="700" fill="var(--accent)">
-          {division === 'D1' ? 'Rashi (D1)' : 'Navamsha (D9)'}
+          {DIVISION_LABELS[division]}
         </text>
         <text x="180" y="196" textAnchor="middle" fontSize="11" fill="var(--ink-muted)">
           South Indian Style

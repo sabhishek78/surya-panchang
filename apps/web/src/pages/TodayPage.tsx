@@ -478,6 +478,49 @@ export const TodayPage: React.FC = () => {
       {/* Signature 24h Day-Arc Muhurat Timeline */}
       <DayArcTimeline day={day} now={now} />
 
+      {/* Traditional Insights: Shivavasa, Agnivasa, Disha Shoola, Panchaka mod 9 */}
+      <section className="surface-card p-5 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 className="font-display text-2xl font-bold">Traditional Insights</h2>
+          <span className="text-xs" style={{ color: 'var(--ink-muted)' }}>
+            Sunrise school: {day.options.sunriseMode === 'disc-center' ? 'Disc Center (Madhya Bimba)' : 'Upper Limb (Refracted)'}
+          </span>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div className="p-3.5 rounded-xl border space-y-1" style={{ background: 'var(--bg-subtle)', borderColor: 'var(--card-border)' }}>
+            <div className="uppercase font-bold tracking-wider" style={{ color: day.shivavasa.status === 'auspicious' ? 'var(--good)' : 'var(--gold)' }}>
+              Shivavasa (Rudrabhisheka)
+            </div>
+            <div className="text-sm font-bold">{day.shivavasa.location} <span className="font-devanagari font-normal opacity-75">{day.shivavasa.sanskrit}</span></div>
+            <div style={{ color: 'var(--ink-muted)' }}>{day.shivavasa.note}</div>
+          </div>
+
+          <div className="p-3.5 rounded-xl border space-y-1" style={{ background: 'var(--bg-subtle)', borderColor: 'var(--card-border)' }}>
+            <div className="uppercase font-bold tracking-wider" style={{ color: day.agnivasa.status === 'auspicious' ? 'var(--good)' : 'var(--gold)' }}>
+              Agnivasa (Homa)
+            </div>
+            <div className="text-sm font-bold">{day.agnivasa.location} <span className="font-devanagari font-normal opacity-75">{day.agnivasa.sanskrit}</span></div>
+            <div style={{ color: 'var(--ink-muted)' }}>{day.agnivasa.note}</div>
+          </div>
+
+          <div className="p-3.5 rounded-xl border space-y-1" style={{ background: 'var(--bg-subtle)', borderColor: 'var(--card-border)' }}>
+            <div className="uppercase font-bold tracking-wider" style={{ color: 'var(--accent)' }}>
+              Disha Shoola (Travel)
+            </div>
+            <div className="text-sm font-bold">{day.dishaShoola.direction} <span className="font-devanagari font-normal opacity-75">{day.dishaShoola.sanskrit}</span></div>
+            <div style={{ color: 'var(--ink-muted)' }}>{day.dishaShoola.parihara}</div>
+          </div>
+
+          <div className="p-3.5 rounded-xl border space-y-1" style={{ background: 'var(--bg-subtle)', borderColor: 'var(--card-border)' }}>
+            <div className="uppercase font-bold tracking-wider" style={{ color: day.panchakaMod9.status === 'safe' ? 'var(--good)' : 'var(--bad)' }}>
+              Panchaka Rahita (mod 9)
+            </div>
+            <div className="text-sm font-bold">{day.panchakaMod9.name}</div>
+            <div style={{ color: 'var(--ink-muted)' }}>{day.panchakaMod9.note}</div>
+          </div>
+        </div>
+      </section>
+
       {/* Five Limbs (Panchangam) Grid with plain-language explainers */}
       <section className="surface-card p-5 sm:p-6">
         <h2 className="font-display text-2xl font-bold mb-1">Panchang Elements (Five Limbs)</h2>

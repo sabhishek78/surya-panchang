@@ -53,6 +53,29 @@ export function getMeanRahuTropicalLon(date: Date): number {
 }
 
 /**
+ * True Lunar Ascending Node (Rahu) tropical longitude in True Ecliptic of Date
+ * (Meeus Ch. 47 mean node + primary lunar/solar perturbation corrections).
+ */
+export function getTrueRahuTropicalLon(date: Date): number {
+  const jd = dateToJulianDay(date);
+  const T = (jd - 2451545.0) / 36525.0;
+  const omega = getMeanRahuTropicalLon(date);
+  const D = (297.8501921 + 445267.1114034 * T - 0.0018819 * T * T) * DEG_TO_RAD;
+  const M = (357.5291092 + 35999.0502909 * T - 0.0001536 * T * T) * DEG_TO_RAD;
+  const Mp = (134.9633964 + 477198.8675055 * T + 0.0087414 * T * T) * DEG_TO_RAD;
+  const F = (93.272095 + 483202.0175233 * T - 0.0036539 * T * T) * DEG_TO_RAD;
+
+  const correction =
+    -1.4979 * Math.sin(2 * (D - F)) -
+    0.15 * Math.sin(M) -
+    0.1226 * Math.sin(2 * D) +
+    0.1176 * Math.sin(2 * F) -
+    0.0801 * Math.sin(2 * (Mp - F));
+
+  return normalizeDeg(omega + correction);
+}
+
+/**
  * Computes apparent tropical ecliptic longitude (True Ecliptic of Date - ECT)
  * for any planet/body by rotating EQJ GeoVector via Rotation_EQJ_ECT.
  */

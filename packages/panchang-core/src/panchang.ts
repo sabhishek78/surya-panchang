@@ -287,13 +287,118 @@ const AMRIT_SIDDHI_PAIR: Record<number, number> = {
   6: 3,  // Sat + Rohini
 };
 
+function getBhadraVasa(moonRashiIndex: number): {
+  loka: 'prithvi' | 'swarga' | 'patala';
+  lokaLabel: string;
+  desc: string;
+} {
+  // Prithvi / Mrityu Loka: Karka(3), Simha(4), Kumbha(10), Meena(11)
+  if ([3, 4, 10, 11].includes(moonRashiIndex)) {
+    return {
+      loka: 'prithvi',
+      lokaLabel: 'Prithvi (Mrityu Loka)',
+      desc: 'Bhadra resides on Earth (Mrityu Loka) — traditionally avoided for auspicious ceremonies.',
+    };
+  }
+  // Swarga Loka: Mesha(0), Vrishabha(1), Mithuna(2), Vrishchika(7)
+  if ([0, 1, 2, 7].includes(moonRashiIndex)) {
+    return {
+      loka: 'swarga',
+      lokaLabel: 'Swarga Loka (Benign)',
+      desc: 'Bhadra resides in Swarga Loka — traditionally does not obstruct auspicious earthly work.',
+    };
+  }
+  // Patala Loka: Kanya(5), Tula(6), Dhanu(8), Makara(9)
+  return {
+    loka: 'patala',
+    lokaLabel: 'Patala Loka (Benign)',
+    desc: 'Bhadra resides in Patala Loka — traditionally benign and favorable for prosperity.',
+  };
+}
+
+/**
+ * Classical Shivavasa Cakra: ((tithi 1..30) * 2 + 5) mod 7
+ */
+export function computeShivavasa(tithiIndex0to29: number): PanchangDay['shivavasa'] {
+  const days = tithiIndex0to29 + 1;
+  const rem = (days * 2 + 5) % 7;
+  const table: Record<number, { location: string; sanskrit: string; status: 'auspicious' | 'caution'; note: string }> = {
+    1: { location: 'Kailasa', sanskrit: 'कैलास वास', status: 'auspicious', note: 'Auspicious for Rudrabhisheka — brings peace and happiness.' },
+    2: { location: 'Gauri-Sannidhi', sanskrit: 'गौरी सन्निधि', status: 'auspicious', note: 'With Mahadevi — ideal for harmony, family wellbeing, and prosperity.' },
+    3: { location: 'Vrishabharudha', sanskrit: 'वृषभारूढ़', status: 'auspicious', note: 'Seated on Nandi — highly supportive for sincere prayers.' },
+    4: { location: 'Sabha', sanskrit: 'सभा वास', status: 'caution', note: 'In assembly — traditionally skipped for optional Rudrabhisheka.' },
+    5: { location: 'Bhojana', sanskrit: 'भोजन वास', status: 'caution', note: 'Partaking — traditionally avoided for optional Rudrabhisheka.' },
+    6: { location: 'Krida', sanskrit: 'क्रीड़ा वास', status: 'caution', note: 'Sporting — traditionally avoided for optional Rudrabhisheka.' },
+    0: { location: 'Smashana', sanskrit: 'श्मशान वास', status: 'caution', note: 'Traditionally reserved for regular nitya worship, not optional abhisheka.' },
+  };
+  return { index: rem, ...table[rem] };
+}
+
+/**
+ * Classical Agnivasa for Homa/Yajna: (tithi 1..30 + vara 1..7 + 1) mod 4
+ */
+export function computeAgnivasa(tithiIndex0to29: number, weekdayIndex0to6: number): PanchangDay['agnivasa'] {
+  const rem = (tithiIndex0to29 + 1 + (weekdayIndex0to6 + 1) + 1) % 4;
+  if (rem === 0 || rem === 3) {
+    return { index: rem, location: 'Prithvi (Earth)', sanskrit: 'पृथ्वी वास', status: 'auspicious', note: 'Agni resides on Earth — auspicious for scheduled sacred homas.' };
+  }
+  if (rem === 1) {
+    return { index: rem, location: 'Akasha (Sky)', sanskrit: 'आकाश वास', status: 'caution', note: 'Agni in the sky — optional homas are traditionally deferred.' };
+  }
+  return { index: rem, location: 'Patala', sanskrit: 'पाताल वास', status: 'caution', note: 'Agni in Patala — optional homas are traditionally deferred.' };
+}
+
+const DISHA_SHOOLA_TABLE: PanchangDay['dishaShoola'][] = [
+  { direction: 'West', sanskrit: 'पश्चिम शूल', parihara: 'Traditional mitigation: consume a bit of dalia or ghee before departing.' },
+  { direction: 'East', sanskrit: 'पूर्व शूल', parihara: 'Traditional mitigation: look in a mirror before stepping out.' },
+  { direction: 'North', sanskrit: 'उत्तर शूल', parihara: 'Traditional mitigation: take a small taste of jaggery (gud).' },
+  { direction: 'North', sanskrit: 'उत्तर शूल', parihara: 'Traditional mitigation: taste a little coriander (dhania) or sesame.' },
+  { direction: 'South', sanskrit: 'दक्षिण शूल', parihara: 'Traditional mitigation: taste curd (dahi) before setting out.' },
+  { direction: 'West', sanskrit: 'पश्चिम शूल', parihara: 'Traditional mitigation: taste barley or curd before travel.' },
+  { direction: 'East', sanskrit: 'पूर्व शूल', parihara: 'Traditional mitigation: taste ginger or urad before travel.' },
+];
+
+/**
+ * Classical Muhurta Chintamani Panchaka Rahita formula:
+ * (Tithi 1..30 + Vara Sun=1..Sat=7 + Nakshatra 1..27 + Lagna Ari=1..Pis=12) mod 9
+ */
+export function computePanchakaMod9(
+  tithi1to30: number,
+  weekdayIndex0to6: number,
+  nakshatra1to27: number,
+  lagnaRashi1to12: number
+): PanchangDay['panchakaMod9'] {
+  const rem = (tithi1to30 + (weekdayIndex0to6 + 1) + nakshatra1to27 + lagnaRashi1to12) % 9;
+  const badNames: Record<number, string> = {
+    1: 'Mrityu Panchaka',
+    2: 'Agni Panchaka',
+    4: 'Raja Panchaka',
+    6: 'Chora Panchaka',
+    8: 'Roga Panchaka',
+  };
+  if (badNames[rem]) {
+    return {
+      remainder: rem,
+      name: badNames[rem],
+      status: 'avoid',
+      note: `${badNames[rem]} (mod 9 = ${rem}) — traditionally avoided for major auspicious Lagna.`,
+    };
+  }
+  return {
+    remainder: rem,
+    name: 'Panchaka Rahita',
+    status: 'safe',
+    note: `Free from the 5 classical Panchaka blemishes (mod 9 = ${rem}).`,
+  };
+}
+
 function computeSpecialYogas(
   weekdayIndex: number,
   nakshatra: TimedElement,
   karana: TimedElement,
   nextKarana: TimedElement,
   moonSiderealLon: number
-): { yogas: SpecialYoga[]; panchak: boolean; bhadra: { active: boolean; startTime?: Date; endTime?: Date } } {
+): { yogas: SpecialYoga[]; panchak: boolean; bhadra: PanchangDay['bhadra'] } {
   const yogas: SpecialYoga[] = [];
 
   if (SARVARTHA_SIDDHI_NAK[weekdayIndex]?.includes(nakshatra.index)) {
@@ -350,20 +455,34 @@ function computeSpecialYogas(
     });
   }
 
-  // Bhadra (Vishti Karana)
-  let bhadra: { active: boolean; startTime?: Date; endTime?: Date } = { active: false };
+  // Bhadra (Vishti Karana) with classical Bhadra Vasa (Loka) distinction
+  const moonRashiIdx = Math.floor(moonSiderealLon / 30) % 12;
+  const vasa = getBhadraVasa(moonRashiIdx);
+  let bhadra: PanchangDay['bhadra'] = { active: false };
   if (karana.index === 6) {
-    bhadra = { active: true, startTime: karana.startTime, endTime: karana.endTime };
+    bhadra = {
+      active: true,
+      loka: vasa.loka,
+      lokaLabel: vasa.lokaLabel,
+      startTime: karana.startTime,
+      endTime: karana.endTime,
+    };
   } else if (nextKarana.index === 6) {
-    bhadra = { active: false, startTime: nextKarana.startTime, endTime: nextKarana.endTime };
+    bhadra = {
+      active: false,
+      loka: vasa.loka,
+      lokaLabel: vasa.lokaLabel,
+      startTime: nextKarana.startTime,
+      endTime: nextKarana.endTime,
+    };
   }
   if (bhadra.active) {
     yogas.push({
       id: 'bhadra',
-      name: 'Bhadra (Vishti)',
-      sanskrit: 'भद्रा काल',
-      kind: 'caution',
-      description: 'Avoid auspicious ceremonies like Rakhi tying or Griha Pravesh during active Bhadra.',
+      name: `Bhadra · ${vasa.lokaLabel}`,
+      sanskrit: 'भद्रा वास',
+      kind: vasa.loka === 'prithvi' ? 'caution' : 'auspicious',
+      description: vasa.desc,
       startTime: bhadra.startTime,
       endTime: bhadra.endTime,
     });
@@ -406,7 +525,11 @@ export function computePanchangDay(
   };
 
   const weekdayIndex = getWeekdayForDateKey(dateKey);
-  const { sunrise, sunset, nextSunrise, moonrise, moonset } = getRiseSetForDay(dateKey, location);
+  const { sunrise, sunset, nextSunrise, moonrise, moonset } = getRiseSetForDay(
+    dateKey,
+    location,
+    options.sunriseMode ?? 'upper-limb'
+  );
   const tz = location.ianaTimezone;
 
   const tithiPair = computeTithiAt(sunrise, tz);
@@ -503,6 +626,15 @@ export function computePanchangDay(
     specialYogas,
     panchak,
     bhadra,
+    shivavasa: computeShivavasa(tithiPair.current.index),
+    agnivasa: computeAgnivasa(tithiPair.current.index, weekdayIndex),
+    dishaShoola: DISHA_SHOOLA_TABLE[weekdayIndex],
+    panchakaMod9: computePanchakaMod9(
+      tithiPair.current.index + 1,
+      weekdayIndex,
+      nakPair.current.index + 1,
+      ((Math.floor(sunLon / 30) % 12) + 1) // Sunrise Sun Lagna approx (exact Lagna used in Muhurat Finder)
+    ),
     festivals: [],
     ayanamsaDeg: getAyanamsaDeg(sunrise, options.ayanamsa),
   };

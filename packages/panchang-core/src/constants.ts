@@ -212,43 +212,62 @@ export const TITHI_NAMES: NameMeta[] = [
   { name: 'Amavasya', sanskrit: 'अमावस्या', deity: 'Pitrs', meaning: 'New Moon—honoring ancestors, silence, and resetting intentions.' },
 ];
 
+export const TITHI_LOCATIVE_SANSKRIT: string[] = [
+  'शुक्लप्रतिपदायां', 'शुक्लद्वितीयायां', 'शुक्लतृतीयायां', 'शुक्लचतुर्थ्यां', 'शुक्लपञ्चम्यां',
+  'शुक्लषष्ठ्यां', 'शुक्लसप्तम्यां', 'शुक्लाष्टम्यां', 'शुक्लनवम्यां', 'शुक्लदशम्यां',
+  'शुक्लैकादश्यां', 'शुक्लद्वादश्यां', 'शुक्लत्रयोदश्यां', 'शुक्लचतुर्दश्यां', 'पूर्णिमायां',
+  'कृष्णप्रतिपदायां', 'कृष्णद्वितीयायां', 'कृष्णतृतीयायां', 'कृष्णचतुर्थ्यां', 'कृष्णपञ्चम्यां',
+  'कृष्णषष्ठ्यां', 'कृष्णसप्तम्यां', 'कृष्णाष्टम्यां', 'कृष्णनवम्यां', 'कृष्णदशम्यां',
+  'कृष्णैकादश्यां', 'कृष्णद्वादश्यां', 'कृष्णत्रयोदश्यां', 'कृष्णचतुर्दश्यां', 'अमावास्यायां',
+];
+
+export const TITHI_LOCATIVE_IAST: string[] = [
+  'śukla-pratipadāyāṁ', 'śukla-dvitīyāyāṁ', 'śukla-tṛtīyāyāṁ', 'śukla-caturthyāṁ', 'śukla-pañcamyāṁ',
+  'śukla-ṣaṣṭhyāṁ', 'śukla-saptamyāṁ', 'śukla-aṣṭamyāṁ', 'śukla-navamyāṁ', 'śukla-daśamyāṁ',
+  'śukla-ekādaśyāṁ', 'śukla-dvādaśyāṁ', 'śukla-trayodaśyāṁ', 'śukla-caturdaśyāṁ', 'pūrṇimāyāṁ',
+  'kṛṣṇa-pratipadāyāṁ', 'kṛṣṇa-dvitīyāyāṁ', 'kṛṣṇa-tṛtīyāyāṁ', 'kṛṣṇa-caturthyāṁ', 'kṛṣṇa-pañcamyāṁ',
+  'kṛṣṇa-ṣaṣṭhyāṁ', 'kṛṣṇa-saptamyāṁ', 'kṛṣṇa-aṣṭamyāṁ', 'kṛṣṇa-navamyāṁ', 'kṛṣṇa-daśamyāṁ',
+  'kṛṣṇa-ekādaśyāṁ', 'kṛṣṇa-dvādaśyāṁ', 'kṛṣṇa-trayodaśyāṁ', 'kṛṣṇa-caturdaśyāṁ', 'amāvāsyāyāṁ',
+];
+
 export interface NakshatraMeta extends NameMeta {
   lord: string; // Vimshottari lord
   gan: 'Deva' | 'Manushya' | 'Rakshasa';
   yoni: string;
   nadi: 'Adi' | 'Madhya' | 'Antya';
-  amritGhati: number; // approximate start offset in 60-ghati scale for Amrit Kaal
+  amritGhati: number; // start offset in 60-ghati scale for Amrit Kaal
+  varjyamGhati: number; // start offset in 60-ghati scale for Varjyam (Tyajya Kala)
   nature: 'fixed' | 'movable' | 'soft' | 'sharp' | 'swift' | 'mixed' | 'fierce';
 }
 
 export const NAKSHATRA_META: NakshatraMeta[] = [
-  { name: 'Ashwini', sanskrit: 'अश्विनी', deity: 'Ashwini Kumaras', lord: 'Ketu', gan: 'Deva', yoni: 'Horse', nadi: 'Adi', amritGhati: 42, nature: 'swift', meaning: 'Swift healing, new starts, journeys, and energetic action.' },
-  { name: 'Bharani', sanskrit: 'भरणी', deity: 'Yama', lord: 'Venus', gan: 'Manushya', yoni: 'Elephant', nadi: 'Madhya', amritGhati: 24, nature: 'fierce', meaning: 'Transformation, endurance, discipline, and creative gestation.' },
-  { name: 'Krittika', sanskrit: 'कृत्तिका', deity: 'Agni', lord: 'Sun', gan: 'Rakshasa', yoni: 'Sheep', nadi: 'Antya', amritGhati: 30, nature: 'mixed', meaning: 'Purification, sharp discernment, cooking, and decisive action.' },
-  { name: 'Rohini', sanskrit: 'रोहिणी', deity: 'Brahma', lord: 'Moon', gan: 'Manushya', yoni: 'Serpent', nadi: 'Antya', amritGhati: 40, nature: 'fixed', meaning: 'Abundance, fertility, homebuilding, art, and lasting growth.' },
-  { name: 'Mrigashira', sanskrit: 'मृगशिरा', deity: 'Soma', lord: 'Mars', gan: 'Deva', yoni: 'Serpent', nadi: 'Madhya', amritGhati: 14, nature: 'soft', meaning: 'Curiosity, gentle exploration, friendship, and learning.' },
-  { name: 'Ardra', sanskrit: 'आर्द्रा', deity: 'Rudra', lord: 'Rahu', gan: 'Manushya', yoni: 'Dog', nadi: 'Adi', amritGhati: 21, nature: 'sharp', meaning: 'Clarity after storms, research, effort, and renewal.' },
-  { name: 'Punarvasu', sanskrit: 'पुनर्वसु', deity: 'Aditi', lord: 'Jupiter', gan: 'Deva', yoni: 'Cat', nadi: 'Adi', amritGhati: 30, nature: 'movable', meaning: 'Return of goodness, travel, vehicles, and fresh optimism.' },
-  { name: 'Pushya', sanskrit: 'पुष्य', deity: 'Brihaspati', lord: 'Saturn', gan: 'Deva', yoni: 'Sheep', nadi: 'Madhya', amritGhati: 20, nature: 'swift', meaning: 'Supreme nourishment—one of the most auspicious stars for growth.' },
-  { name: 'Ashlesha', sanskrit: 'आश्लेषा', deity: 'Nagas', lord: 'Mercury', gan: 'Rakshasa', yoni: 'Cat', nadi: 'Antya', amritGhati: 32, nature: 'sharp', meaning: 'Deep insight, kundalini focus, strategy, and introspection.' },
-  { name: 'Magha', sanskrit: 'मघा', deity: 'Pitrs', lord: 'Ketu', gan: 'Rakshasa', yoni: 'Rat', nadi: 'Antya', amritGhati: 30, nature: 'fierce', meaning: 'Ancestral honor, dignity, heritage, and leadership.' },
-  { name: 'Purva Phalguni', sanskrit: 'पूर्वा फाल्गुनी', deity: 'Bhaga', lord: 'Venus', gan: 'Manushya', yoni: 'Rat', nadi: 'Madhya', amritGhati: 20, nature: 'fierce', meaning: 'Joy, rest, affection, creativity, and celebrating life.' },
-  { name: 'Uttara Phalguni', sanskrit: 'उत्तरा फाल्गुनी', deity: 'Aryaman', lord: 'Sun', gan: 'Manushya', yoni: 'Cow', nadi: 'Adi', amritGhati: 18, nature: 'fixed', meaning: 'Commitments, marriage, partnerships, and lasting generosity.' },
-  { name: 'Hasta', sanskrit: 'हस्त', deity: 'Savitr', lord: 'Moon', gan: 'Deva', yoni: 'Buffalo', nadi: 'Adi', amritGhati: 21, nature: 'swift', meaning: 'Skillful hands, craft, trade, commerce, and clear execution.' },
-  { name: 'Chitra', sanskrit: 'चित्रा', deity: 'Vishwakarma', lord: 'Mars', gan: 'Rakshasa', yoni: 'Tiger', nadi: 'Madhya', amritGhati: 20, nature: 'soft', meaning: 'Architecture, design, beauty, and creative brilliance.' },
-  { name: 'Swati', sanskrit: 'स्वाति', deity: 'Vayu', lord: 'Rahu', gan: 'Deva', yoni: 'Buffalo', nadi: 'Antya', amritGhati: 14, nature: 'movable', meaning: 'Independence, adaptability, commerce, and graceful travel.' },
-  { name: 'Vishakha', sanskrit: 'विशाखा', deity: 'Indra-Agni', lord: 'Jupiter', gan: 'Rakshasa', yoni: 'Tiger', nadi: 'Antya', amritGhati: 14, nature: 'mixed', meaning: 'Determined purpose, goal setting, and dedicated effort.' },
-  { name: 'Anuradha', sanskrit: 'अनुराधा', deity: 'Mitra', lord: 'Saturn', gan: 'Deva', yoni: 'Deer', nadi: 'Madhya', amritGhati: 10, nature: 'soft', meaning: 'Devotion, loyal friendship, teamwork, and spiritual harmony.' },
-  { name: 'Jyeshtha', sanskrit: 'ज्येष्ठा', deity: 'Indra', lord: 'Mercury', gan: 'Rakshasa', yoni: 'Deer', nadi: 'Adi', amritGhati: 14, nature: 'sharp', meaning: 'Maturity, stewardship, protection, and wise responsibility.' },
-  { name: 'Mula', sanskrit: 'मूल', deity: 'Nirriti', lord: 'Ketu', gan: 'Rakshasa', yoni: 'Dog', nadi: 'Adi', amritGhati: 20, nature: 'sharp', meaning: 'Getting to the root, research, truth-seeking, and simplification.' },
-  { name: 'Purva Ashadha', sanskrit: 'पूर्वाषाढ़ा', deity: 'Apas', lord: 'Venus', gan: 'Manushya', yoni: 'Monkey', nadi: 'Madhya', amritGhati: 24, nature: 'fierce', meaning: 'Confidence, invigoration, creative flow, and perseverance.' },
-  { name: 'Uttara Ashadha', sanskrit: 'उत्तराषाढ़ा', deity: 'Vishwadevas', lord: 'Sun', gan: 'Manushya', yoni: 'Mongoose', nadi: 'Antya', amritGhati: 20, nature: 'fixed', meaning: 'Lasting victory, integrity, foundations, and sacred vows.' },
-  { name: 'Shravana', sanskrit: 'श्रवण', deity: 'Vishnu', lord: 'Moon', gan: 'Deva', yoni: 'Monkey', nadi: 'Antya', amritGhati: 10, nature: 'movable', meaning: 'Deep listening, study, sacred sound, and wise counsel.' },
-  { name: 'Dhanishta', sanskrit: 'धनिष्ठा', deity: 'Vasus', lord: 'Mars', gan: 'Rakshasa', yoni: 'Lion', nadi: 'Madhya', amritGhati: 10, nature: 'movable', meaning: 'Rhythm, music, prosperity, and group harmony.' },
-  { name: 'Shatabhisha', sanskrit: 'शतभिषा', deity: 'Varuna', lord: 'Rahu', gan: 'Rakshasa', yoni: 'Horse', nadi: 'Adi', amritGhati: 18, nature: 'movable', meaning: 'Healing, medicine, astronomy, and quiet contemplation.' },
-  { name: 'Purva Bhadrapada', sanskrit: 'पूर्व भाद्रपद', deity: 'Aja Ekapada', lord: 'Jupiter', gan: 'Manushya', yoni: 'Lion', nadi: 'Adi', amritGhati: 16, nature: 'fierce', meaning: 'Idealism, spiritual fire, and far-sighted vision.' },
-  { name: 'Uttara Bhadrapada', sanskrit: 'उत्तर भाद्रपद', deity: 'Ahir Budhnya', lord: 'Saturn', gan: 'Manushya', yoni: 'Cow', nadi: 'Madhya', amritGhati: 24, nature: 'fixed', meaning: 'Serenity, depth, charity, and stable long-term building.' },
-  { name: 'Revati', sanskrit: 'रेवती', deity: 'Pushan', lord: 'Mercury', gan: 'Deva', yoni: 'Elephant', nadi: 'Antya', amritGhati: 30, nature: 'soft', meaning: 'Safe journeys, compassion, completion, and gentle prosperity.' },
+  { name: 'Ashwini', sanskrit: 'अश्विनी', deity: 'Ashwini Kumaras', lord: 'Ketu', gan: 'Deva', yoni: 'Horse', nadi: 'Adi', amritGhati: 42, varjyamGhati: 50, nature: 'swift', meaning: 'Swift healing, new starts, journeys, and energetic action.' },
+  { name: 'Bharani', sanskrit: 'भरणी', deity: 'Yama', lord: 'Venus', gan: 'Manushya', yoni: 'Elephant', nadi: 'Madhya', amritGhati: 48, varjyamGhati: 24, nature: 'fierce', meaning: 'Transformation, endurance, discipline, and creative gestation.' },
+  { name: 'Krittika', sanskrit: 'कृत्तिका', deity: 'Agni', lord: 'Sun', gan: 'Rakshasa', yoni: 'Sheep', nadi: 'Antya', amritGhati: 54, varjyamGhati: 30, nature: 'mixed', meaning: 'Purification, sharp discernment, cooking, and decisive action.' },
+  { name: 'Rohini', sanskrit: 'रोहिणी', deity: 'Brahma', lord: 'Moon', gan: 'Manushya', yoni: 'Serpent', nadi: 'Antya', amritGhati: 52, varjyamGhati: 40, nature: 'fixed', meaning: 'Abundance, fertility, homebuilding, art, and lasting growth.' },
+  { name: 'Mrigashira', sanskrit: 'मृगशिरा', deity: 'Soma', lord: 'Mars', gan: 'Deva', yoni: 'Serpent', nadi: 'Madhya', amritGhati: 38, varjyamGhati: 14, nature: 'soft', meaning: 'Curiosity, gentle exploration, friendship, and learning.' },
+  { name: 'Ardra', sanskrit: 'आर्द्रा', deity: 'Rudra', lord: 'Rahu', gan: 'Manushya', yoni: 'Dog', nadi: 'Adi', amritGhati: 35, varjyamGhati: 21, nature: 'sharp', meaning: 'Clarity after storms, research, effort, and renewal.' },
+  { name: 'Punarvasu', sanskrit: 'पुनर्वसु', deity: 'Aditi', lord: 'Jupiter', gan: 'Deva', yoni: 'Cat', nadi: 'Adi', amritGhati: 54, varjyamGhati: 30, nature: 'movable', meaning: 'Return of goodness, travel, vehicles, and fresh optimism.' },
+  { name: 'Pushya', sanskrit: 'पुष्य', deity: 'Brihaspati', lord: 'Saturn', gan: 'Deva', yoni: 'Sheep', nadi: 'Madhya', amritGhati: 44, varjyamGhati: 20, nature: 'swift', meaning: 'Supreme nourishment—one of the most auspicious stars for growth.' },
+  { name: 'Ashlesha', sanskrit: 'आश्लेषा', deity: 'Nagas', lord: 'Mercury', gan: 'Rakshasa', yoni: 'Cat', nadi: 'Antya', amritGhati: 56, varjyamGhati: 32, nature: 'sharp', meaning: 'Deep insight, kundalini focus, strategy, and introspection.' },
+  { name: 'Magha', sanskrit: 'मघा', deity: 'Pitrs', lord: 'Ketu', gan: 'Rakshasa', yoni: 'Rat', nadi: 'Antya', amritGhati: 54, varjyamGhati: 30, nature: 'fierce', meaning: 'Ancestral honor, dignity, heritage, and leadership.' },
+  { name: 'Purva Phalguni', sanskrit: 'पूर्वा फाल्गुनी', deity: 'Bhaga', lord: 'Venus', gan: 'Manushya', yoni: 'Rat', nadi: 'Madhya', amritGhati: 44, varjyamGhati: 20, nature: 'fierce', meaning: 'Joy, rest, affection, creativity, and celebrating life.' },
+  { name: 'Uttara Phalguni', sanskrit: 'उत्तरा फाल्गुनी', deity: 'Aryaman', lord: 'Sun', gan: 'Manushya', yoni: 'Cow', nadi: 'Adi', amritGhati: 42, varjyamGhati: 18, nature: 'fixed', meaning: 'Commitments, marriage, partnerships, and lasting generosity.' },
+  { name: 'Hasta', sanskrit: 'हस्त', deity: 'Savitr', lord: 'Moon', gan: 'Deva', yoni: 'Buffalo', nadi: 'Adi', amritGhati: 45, varjyamGhati: 21, nature: 'swift', meaning: 'Skillful hands, craft, trade, commerce, and clear execution.' },
+  { name: 'Chitra', sanskrit: 'चित्रा', deity: 'Vishwakarma', lord: 'Mars', gan: 'Rakshasa', yoni: 'Tiger', nadi: 'Madhya', amritGhati: 44, varjyamGhati: 20, nature: 'soft', meaning: 'Architecture, design, beauty, and creative brilliance.' },
+  { name: 'Swati', sanskrit: 'स्वाति', deity: 'Vayu', lord: 'Rahu', gan: 'Deva', yoni: 'Buffalo', nadi: 'Antya', amritGhati: 38, varjyamGhati: 14, nature: 'movable', meaning: 'Independence, adaptability, commerce, and graceful travel.' },
+  { name: 'Vishakha', sanskrit: 'विशाखा', deity: 'Indra-Agni', lord: 'Jupiter', gan: 'Rakshasa', yoni: 'Tiger', nadi: 'Antya', amritGhati: 38, varjyamGhati: 14, nature: 'mixed', meaning: 'Determined purpose, goal setting, and dedicated effort.' },
+  { name: 'Anuradha', sanskrit: 'अनुराधा', deity: 'Mitra', lord: 'Saturn', gan: 'Deva', yoni: 'Deer', nadi: 'Madhya', amritGhati: 34, varjyamGhati: 10, nature: 'soft', meaning: 'Devotion, loyal friendship, teamwork, and spiritual harmony.' },
+  { name: 'Jyeshtha', sanskrit: 'ज्येष्ठा', deity: 'Indra', lord: 'Mercury', gan: 'Rakshasa', yoni: 'Deer', nadi: 'Adi', amritGhati: 38, varjyamGhati: 14, nature: 'sharp', meaning: 'Maturity, stewardship, protection, and wise responsibility.' },
+  { name: 'Mula', sanskrit: 'मूल', deity: 'Nirriti', lord: 'Ketu', gan: 'Rakshasa', yoni: 'Dog', nadi: 'Adi', amritGhati: 44, varjyamGhati: 20, nature: 'sharp', meaning: 'Getting to the root, research, truth-seeking, and simplification.' },
+  { name: 'Purva Ashadha', sanskrit: 'पूर्वाषाढ़ा', deity: 'Apas', lord: 'Venus', gan: 'Manushya', yoni: 'Monkey', nadi: 'Madhya', amritGhati: 48, varjyamGhati: 24, nature: 'fierce', meaning: 'Confidence, invigoration, creative flow, and perseverance.' },
+  { name: 'Uttara Ashadha', sanskrit: 'उत्तराषाढ़ा', deity: 'Vishwadevas', lord: 'Sun', gan: 'Manushya', yoni: 'Mongoose', nadi: 'Antya', amritGhati: 44, varjyamGhati: 20, nature: 'fixed', meaning: 'Lasting victory, integrity, foundations, and sacred vows.' },
+  { name: 'Shravana', sanskrit: 'श्रवण', deity: 'Vishnu', lord: 'Moon', gan: 'Deva', yoni: 'Monkey', nadi: 'Antya', amritGhati: 34, varjyamGhati: 10, nature: 'movable', meaning: 'Deep listening, study, sacred sound, and wise counsel.' },
+  { name: 'Dhanishta', sanskrit: 'धनिष्ठा', deity: 'Vasus', lord: 'Mars', gan: 'Rakshasa', yoni: 'Lion', nadi: 'Madhya', amritGhati: 34, varjyamGhati: 10, nature: 'movable', meaning: 'Rhythm, music, prosperity, and group harmony.' },
+  { name: 'Shatabhisha', sanskrit: 'शतभिषा', deity: 'Varuna', lord: 'Rahu', gan: 'Rakshasa', yoni: 'Horse', nadi: 'Adi', amritGhati: 42, varjyamGhati: 18, nature: 'movable', meaning: 'Healing, medicine, astronomy, and quiet contemplation.' },
+  { name: 'Purva Bhadrapada', sanskrit: 'पूर्व भाद्रपद', deity: 'Aja Ekapada', lord: 'Jupiter', gan: 'Manushya', yoni: 'Lion', nadi: 'Adi', amritGhati: 40, varjyamGhati: 16, nature: 'fierce', meaning: 'Idealism, spiritual fire, and far-sighted vision.' },
+  { name: 'Uttara Bhadrapada', sanskrit: 'उत्तर भाद्रपद', deity: 'Ahir Budhnya', lord: 'Saturn', gan: 'Manushya', yoni: 'Cow', nadi: 'Madhya', amritGhati: 48, varjyamGhati: 24, nature: 'fixed', meaning: 'Serenity, depth, charity, and stable long-term building.' },
+  { name: 'Revati', sanskrit: 'रेवती', deity: 'Pushan', lord: 'Mercury', gan: 'Deva', yoni: 'Elephant', nadi: 'Antya', amritGhati: 54, varjyamGhati: 30, nature: 'soft', meaning: 'Safe journeys, compassion, completion, and gentle prosperity.' },
 ];
 
 export const YOGA_NAMES: NameMeta[] = [

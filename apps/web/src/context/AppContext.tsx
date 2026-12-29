@@ -14,6 +14,7 @@ import {
   type PanchangDay,
   type RegionalStyle,
   type Sampradaya,
+  type SunriseMode,
 } from '@surya/panchang-core';
 
 export type AppView = 'today' | 'calendar' | 'festivals' | 'muhurat' | 'kundali' | 'family';
@@ -26,6 +27,9 @@ interface PersistedState {
   calendarSystem: CalendarSystem;
   sampradaya: Sampradaya;
   regionalStyle: RegionalStyle;
+  sunriseMode: SunriseMode;
+  gotra: string;
+  devoteeName: string;
   theme: ThemeMode;
   seniorMode: boolean;
   profiles: FamilyProfile[];
@@ -40,6 +44,9 @@ const DEFAULT_STATE: PersistedState = {
   calendarSystem: 'purnimanta',
   sampradaya: 'smarta',
   regionalStyle: 'north',
+  sunriseMode: 'upper-limb',
+  gotra: '',
+  devoteeName: '',
   theme: 'parchment',
   seniorMode: false,
   profiles: [],
@@ -99,6 +106,12 @@ interface AppContextValue {
   setSampradaya: (s: Sampradaya) => void;
   regionalStyle: RegionalStyle;
   setRegionalStyle: (s: RegionalStyle) => void;
+  sunriseMode: SunriseMode;
+  setSunriseMode: (m: SunriseMode) => void;
+  gotra: string;
+  setGotra: (g: string) => void;
+  devoteeName: string;
+  setDevoteeName: (n: string) => void;
   theme: ThemeMode;
   toggleTheme: () => void;
   seniorMode: boolean;
@@ -111,7 +124,7 @@ interface AppContextValue {
   panchangDay: PanchangDay;
   secondaryPanchangDay: PanchangDay | null;
   todayEclipse: EclipseEvent | null;
-  options: { calendarSystem: CalendarSystem; sampradaya: Sampradaya; ayanamsa: 'lahiri'; regionalStyle: RegionalStyle };
+  options: { calendarSystem: CalendarSystem; sampradaya: Sampradaya; ayanamsa: 'lahiri'; regionalStyle: RegionalStyle; sunriseMode: SunriseMode };
   now: Date;
   isFirstVisit: boolean;
   dismissWelcome: () => void;
@@ -177,8 +190,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       sampradaya: state.sampradaya,
       ayanamsa: 'lahiri' as const,
       regionalStyle: state.regionalStyle,
+      sunriseMode: state.sunriseMode,
     }),
-    [state.calendarSystem, state.sampradaya, state.regionalStyle]
+    [state.calendarSystem, state.sampradaya, state.regionalStyle, state.sunriseMode]
   );
 
   const panchangDay = useMemo(() => {
@@ -326,6 +340,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setSampradaya: (sampradaya) => setState((prev) => ({ ...prev, sampradaya })),
     regionalStyle: state.regionalStyle,
     setRegionalStyle: (regionalStyle) => setState((prev) => ({ ...prev, regionalStyle })),
+    sunriseMode: state.sunriseMode,
+    setSunriseMode: (sunriseMode) => setState((prev) => ({ ...prev, sunriseMode })),
+    gotra: state.gotra,
+    setGotra: (gotra) => setState((prev) => ({ ...prev, gotra })),
+    devoteeName: state.devoteeName,
+    setDevoteeName: (devoteeName) => setState((prev) => ({ ...prev, devoteeName })),
     theme: state.theme,
     toggleTheme: () => setState((prev) => ({ ...prev, theme: prev.theme === 'parchment' ? 'night' : 'parchment' })),
     seniorMode: state.seniorMode,

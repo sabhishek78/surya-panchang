@@ -2,6 +2,8 @@ export type CalendarSystem = 'purnimanta' | 'amanta';
 export type Sampradaya = 'smarta' | 'vaishnava';
 export type AyanamsaType = 'lahiri' | 'raman' | 'kp';
 export type RegionalStyle = 'north' | 'south' | 'tamil' | 'bengali' | 'malayalam' | 'gujarati';
+export type SunriseMode = 'upper-limb' | 'disc-center';
+export type NodeMode = 'mean' | 'true';
 
 export interface Location {
   id: string;
@@ -22,6 +24,7 @@ export interface PanchangOptions {
   sampradaya: Sampradaya;
   ayanamsa: AyanamsaType;
   regionalStyle?: RegionalStyle;
+  sunriseMode?: SunriseMode;
 }
 
 export const DEFAULT_PANCHANG_OPTIONS: PanchangOptions = {
@@ -29,6 +32,7 @@ export const DEFAULT_PANCHANG_OPTIONS: PanchangOptions = {
   sampradaya: 'smarta',
   ayanamsa: 'lahiri',
   regionalStyle: 'north',
+  sunriseMode: 'upper-limb',
 };
 
 export interface TimedElement {
@@ -206,8 +210,35 @@ export interface PanchangDay {
   panchak: boolean;
   bhadra: {
     active: boolean;
+    loka?: 'prithvi' | 'swarga' | 'patala';
+    lokaLabel?: string;
     startTime?: Date;
     endTime?: Date;
+  };
+  shivavasa: {
+    index: number;
+    location: string;
+    sanskrit: string;
+    status: 'auspicious' | 'caution';
+    note: string;
+  };
+  agnivasa: {
+    index: number;
+    location: string;
+    sanskrit: string;
+    status: 'auspicious' | 'caution';
+    note: string;
+  };
+  dishaShoola: {
+    direction: string;
+    sanskrit: string;
+    parihara: string;
+  };
+  panchakaMod9: {
+    remainder: number;
+    name: string;
+    status: 'safe' | 'avoid';
+    note: string;
   };
   festivals: FestivalEvent[];
   ayanamsaDeg: number;
@@ -249,6 +280,11 @@ export interface PersonalGuidance {
 export interface SankalpaResult {
   dateKey: string;
   locationName: string;
+  computedAtIso: string;
+  isLiveMoment: boolean;
+  kaliYugaYear: number;
+  suryaRashi: string;
+  guruRashi: string;
   devanagari: string;
   iast: string;
   english: string;
@@ -281,8 +317,26 @@ export interface GrahaPosition {
   pada: number; // 1..4
   house: number; // 1..12 whole sign from Lagna
   isRetrograde: boolean;
+  dignity: 'Exalted' | 'Moolatrikona' | 'Own Sign' | 'Friendly' | 'Neutral' | 'Enemy' | 'Debilitated';
+  isVargottama: boolean;
+  isCombust: boolean;
+  avastha: string;
+  d3RashiIndex: number;
+  d3RashiName: string;
   d9RashiIndex: number;
   d9RashiName: string;
+  d20RashiIndex: number;
+  d20RashiName: string;
+  d30RashiIndex: number;
+  d30RashiName: string;
+}
+
+export interface DashaPratyantar {
+  lord: string;
+  sanskrit: string;
+  startDate: Date;
+  endDate: Date;
+  days: number;
 }
 
 export interface DashaAntardasha {
@@ -309,6 +363,9 @@ export interface TransitHighlight {
   houseFromMoon: number;
   status: 'favorable' | 'neutral' | 'caution';
   note: string;
+  vedhaBlocked?: boolean;
+  vedhaBy?: string;
+  savBindus?: number;
 }
 
 export interface KundaliChart {
@@ -316,6 +373,7 @@ export interface KundaliChart {
   birthTime: string;
   location: Location;
   ayanamsa: AyanamsaType;
+  nodeMode: NodeMode;
   ayanamsaDeg: number;
   lagna: {
     siderealLon: number;
@@ -325,9 +383,27 @@ export interface KundaliChart {
     degreeInSign: number;
     nakshatraName: string;
     pada: number;
+    d3RashiIndex: number;
+    d3RashiName: string;
     d9RashiIndex: number;
     d9RashiName: string;
+    d20RashiIndex: number;
+    d20RashiName: string;
+    d30RashiIndex: number;
+    d30RashiName: string;
   };
+  gulika: {
+    siderealLon: number;
+    rashiIndex: number;
+    rashiName: string;
+    house: number;
+  };
+  trisphuta: {
+    siderealLon: number;
+    rashiIndex: number;
+    rashiName: string;
+  };
+  savByRashi: number[]; // 12 signs (Mesha..Meena), total 337 bindus
   moonRashiIndex: number;
   moonRashiName: string;
   janmaNakshatraIndex: number;
@@ -358,6 +434,8 @@ export interface MatchmakingResult {
   maxScore: number;
   verdict: string;
   summary: string;
+  cancellations: string[];
+  scopeNote: string;
   kootas: KootaScore[];
 }
 
@@ -380,6 +458,12 @@ export interface MuhuratSuggestion {
     startTime: Date;
     endTime: Date;
   };
+  panchakaMod9: {
+    remainder: number;
+    name: string;
+    safe: boolean;
+  };
+  disqualificationNote?: string;
   reasons: string[];
   cautions: string[];
   personalStatus?: 'auspicious' | 'neutral' | 'caution';

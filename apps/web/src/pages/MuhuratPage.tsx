@@ -115,6 +115,23 @@ export const MuhuratPage: React.FC = () => {
                 </span>
               </div>
 
+              <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                <span
+                  className="px-2 py-0.5 rounded-full font-bold"
+                  style={{
+                    background: s.panchakaMod9.safe ? 'var(--good-soft)' : 'var(--bad-soft)',
+                    color: s.panchakaMod9.safe ? 'var(--good)' : 'var(--bad)',
+                  }}
+                >
+                  {s.panchakaMod9.name} (mod 9 = {s.panchakaMod9.remainder})
+                </span>
+                {s.disqualificationNote && (
+                  <span className="px-2 py-0.5 rounded-full font-bold" style={{ background: 'var(--bad-soft)', color: 'var(--bad)' }}>
+                    Classical Hold
+                  </span>
+                )}
+              </div>
+
               <div className="text-xs font-mono font-semibold" style={{ color: 'var(--accent)' }}>
                 Best window: {s.bestWindow.label} ({fmtTime(s.bestWindow.startTime, location.ianaTimezone)} –{' '}
                 {fmtTime(s.bestWindow.endTime, location.ianaTimezone)})
@@ -143,6 +160,18 @@ export const MuhuratPage: React.FC = () => {
             </div>
           ))}
         </div>
+
+        {(intent === 'vivah' || intent === 'griha-pravesh') && (
+          <div
+            className="mt-4 p-3.5 rounded-xl border text-xs"
+            style={{ background: 'var(--gold-soft)', borderColor: 'var(--gold)', color: 'var(--ink)' }}
+          >
+            <strong>Classical Note:</strong> Dates automatically check <em>Guru/Shukra Asta</em> (combustion),{' '}
+            <em>Kharmas / Adhika Masa</em>, <em>Chaturmasa</em> (for Vivah), <em>Bhadra on Prithvi Loka</em>, and{' '}
+            <em>Panchaka Rahita (mod 9)</em>. For final wedding or housewarming timing, always confirm{' '}
+            <em>Lagna Shuddhi</em> (clean Ascendant &amp; unoccupied 8th house) with a qualified <em>Daivajna</em>.
+          </div>
+        )}
       </section>
     </div>
   );

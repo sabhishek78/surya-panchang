@@ -99,13 +99,18 @@ export function findNextLunarAnniversaries(
     }
 
     // Scan up to 385 days ahead for exact Amanta Month + Tithi match
+    // Per Dharmashastra, Shraddha Tithi uses Aparahna Kala (~70% from sunrise to sunset);
+    // Janma Tithi (Vedic Birthday) uses local sunrise.
     let matchedKey: string | null = null;
     for (let i = 0; i <= 385; i++) {
       const candidateKey = addDaysToDateKey(fromKey, i);
-      const sr = getRiseSetForDay(candidateKey, currentLocation).sunrise;
-      const tIdx = Math.floor(getTithiAngle(sr) / 12) % 30;
+      const rs = getRiseSetForDay(candidateKey, currentLocation);
+      const evalInstant = profile.isShraddha
+        ? new Date(rs.sunrise.getTime() + (rs.sunset.getTime() - rs.sunrise.getTime()) * 0.7)
+        : rs.sunrise;
+      const tIdx = Math.floor(getTithiAngle(evalInstant) / 12) % 30;
       if (tIdx !== targetTithiIndex) continue;
-      const lm = computeLunarMonthInfo(sr, tIdx, {
+      const lm = computeLunarMonthInfo(evalInstant, tIdx, {
         ...DEFAULT_PANCHANG_OPTIONS,
         calendarSystem: 'amanta',
       });

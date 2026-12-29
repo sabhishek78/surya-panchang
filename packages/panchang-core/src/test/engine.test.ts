@@ -6,6 +6,9 @@ import {
   computeAshtakoota,
   computeKundali,
   computePanchangDay,
+  computePanchakaMod9,
+  computePrashnaNow,
+  computePratyantardashas,
   computeYearEclipses,
   computeYearFestivals,
   findMuhurats,
@@ -209,5 +212,87 @@ describe('@surya/panchang-core astronomical & Vedic engine', () => {
 
     assert.ok(GLOBAL_CITIES.length >= 120, `Expected >=120 cities, got ${GLOBAL_CITIES.length}`);
     assert.equal(findNearestCity(19.08, 72.88).id, 'mumbai');
+  });
+
+  it('verifies SAV === 337, Pratyantardasha sum, True vs Mean Rahu, and Prashna moment chart', () => {
+    const kMean = computeKundali('1995-05-14', '09:30', getCityById('delhi'), 'lahiri', 'mean');
+    const kTrue = computeKundali('1995-05-14', '09:30', getCityById('delhi'), 'lahiri', 'true');
+    const savSum = kMean.savByRashi.reduce((a, b) => a + b, 0);
+    assert.equal(savSum, 337, `Expected classical SAV total 337, got ${savSum}`);
+    assert.ok(kMean.gulika.rashiIndex >= 0 && kMean.gulika.rashiIndex < 12);
+    assert.ok(kMean.trisphuta.rashiIndex >= 0 && kMean.trisphuta.rashiIndex < 12);
+    assert.equal(kMean.grahas.every((g) => Boolean(g.dignity && g.avastha)), true);
+    assert.ok(kTrue.grahas.find((g) => g.id === 'Rahu')!.siderealLon !== kMean.grahas.find((g) => g.id === 'Rahu')!.siderealLon);
+
+    const ad = kMean.dashas[0].antardashas[0];
+    const pds = computePratyantardashas(ad);
+    assert.equal(pds.length, 9);
+    const pdSpanMs = pds[8].endDate.getTime() - pds[0].startDate.getTime();
+    const adSpanMs = ad.endDate.getTime() - ad.startDate.getTime();
+    assert.ok(Math.abs(pdSpanMs - adSpanMs) < 5000, 'Pratyantardasha span must match Antardasha span');
+
+    const prashna = computePrashnaNow(getCityById('varanasi'), new Date('2026-12-29T06:00:00Z'), 5);
+    assert.equal(prashna.arudhaRashiIndex, 4); // Simha
+    assert.equal(prashna.chart.savByRashi.reduce((a, b) => a + b, 0), 337);
+  });
+
+  it('verifies classical 14x14 Yoni, 7x7 Maitri, Nadi/Bhakoot Parihara cancellations', () => {
+    // Ashwini (0, Horse) vs Hasta (12, Buffalo) -> Yoni enemy = 0
+    const yoniEnemy = computeAshtakoota(
+      { moonRashiIndex: 0, nakshatraIndex: 0 },
+      { moonRashiIndex: 5, nakshatraIndex: 12 }
+    );
+    assert.equal(yoniEnemy.kootas.find((k) => k.name === 'Yoni')?.points, 0);
+
+    // Same Rashi (Mesha 0) with different Nakshatras (Ashwini 0 & Bharani 1) -> Bhakoot 7, distinct Nadi 8
+    // Same Nadi (Ashwini 0 & Punarvasu 6 -> both Adi) in different Rashis -> Nadi 0 (no cancellation)
+    const nadiClash = computeAshtakoota(
+      { moonRashiIndex: 0, nakshatraIndex: 0 },
+      { moonRashiIndex: 2, nakshatraIndex: 6 }
+    );
+    assert.equal(nadiClash.kootas.find((k) => k.name === 'Nadi')?.points, 0);
+
+    // Same Rashi (Mesha 0) & Same Nadi (Ashwini 0 Adi vs U.Phalguni? Use Ashwini 0 & Hasta 12 -> both Adi; same Rashi cancellation check: Mesha 0 Ashwini(0) vs Simha 4? Use same Rashi Ashwini(0)+Ardra(5) not same rashi; Krittika(2) in Mesha(0) & Rohini(3) in Vrishabha(1) -> Nadi both Antya, different rashi. Valid same-rashi same-nadi: same Nakshatra different pada!)
+    const nadiCancelled = computeAshtakoota(
+      { moonRashiIndex: 0, nakshatraIndex: 0, pada: 1 },
+      { moonRashiIndex: 0, nakshatraIndex: 0, pada: 2 }
+    );
+    assert.equal(nadiCancelled.kootas.find((k) => k.name === 'Nadi')?.points, 8);
+    assert.ok(nadiCancelled.cancellations.length >= 1);
+
+    // Mutual enemy lords: Sun (Simha 4) vs Saturn (Makara 9) -> Maitri = 0
+    const maitriEnemy = computeAshtakoota(
+      { moonRashiIndex: 4, nakshatraIndex: 9 },
+      { moonRashiIndex: 9, nakshatraIndex: 20 }
+    );
+    assert.equal(maitriEnemy.kootas.find((k) => k.name === 'Graha Maitri')?.points, 0);
+  });
+
+  it('verifies live Tatkalika Sankalpa, Varjyam, Shivavasa, Agnivasa, Disha Shoola, Panchaka mod 9, and disc-center sunrise', () => {
+    const varanasi = getCityById('varanasi');
+    const dayUpper = computePanchangDay('2026-12-29', varanasi, { sunriseMode: 'upper-limb' });
+    const dayCenter = computePanchangDay('2026-12-29', varanasi, { sunriseMode: 'disc-center' });
+
+    // True disc center sunrise occurs ~1.5–4 minutes after apparent upper-limb sunrise
+    const srDiffSec = (dayCenter.sunrise.getTime() - dayUpper.sunrise.getTime()) / 1000;
+    assert.ok(srDiffSec > 60 && srDiffSec < 300, `Unexpected sunrise mode delta: ${srDiffSec}s`);
+
+    assert.ok(dayUpper.muhurats.some((m) => m.id === 'varjyam'), 'Expected Varjyam window');
+    assert.ok(dayUpper.shivavasa.location.length > 0);
+    assert.ok(dayUpper.agnivasa.location.length > 0);
+    assert.ok(dayUpper.dishaShoola.direction.length > 0);
+
+    const p9 = computePanchakaMod9(1, 0, 1, 1); // 4 = Raja Panchaka
+    assert.equal(p9.status, 'avoid');
+    assert.equal(p9.name, 'Raja Panchaka');
+
+    // Live Tatkalika Sankalpa right after Tithi transition must differ from sunrise Tithi
+    const afterEnd = new Date(dayUpper.tithi.endTime.getTime() + 10 * 60000);
+    const liveSankalpa = generateDailySankalpa(dayUpper, { atTime: afterEnd, gotra: 'Kashyapa', devoteeName: 'Rama' });
+    assert.equal(liveSankalpa.isLiveMoment, true);
+    assert.notEqual(liveSankalpa.components.tithi, dayUpper.tithi.name);
+    assert.ok(liveSankalpa.devanagari.includes('Kashyapa'));
+    assert.ok(liveSankalpa.kaliYugaYear > 5100);
+    assert.ok(liveSankalpa.devanagari.includes('यां') || liveSankalpa.devanagari.includes('व्यां') || liveSankalpa.devanagari.includes('थ्यां') || liveSankalpa.devanagari.includes('ष्ट्यां') || liveSankalpa.devanagari.includes('म्यां') || liveSankalpa.devanagari.includes('श्यां'));
   });
 });

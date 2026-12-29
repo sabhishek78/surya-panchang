@@ -3,10 +3,11 @@ import {
   getAyanamsaDeg,
   getBodyTropicalLonECT,
   getMeanRahuTropicalLon,
+  getTrueRahuTropicalLon,
   normalizeDeg,
   wrapSignedDeg,
 } from './ayanamsa';
-import type { AyanamsaType, Location } from './types';
+import type { AyanamsaType, Location, NodeMode, SunriseMode } from './types';
 
 /**
  * Formats a Date as YYYY-MM-DD in the given IANA timezone.
@@ -122,7 +123,8 @@ export interface RawGraha {
 
 export function getAllGrahaSidereal(
   date: Date,
-  ayanamsa: AyanamsaType = 'lahiri'
+  ayanamsa: AyanamsaType = 'lahiri',
+  nodeMode: NodeMode = 'mean'
 ): RawGraha[] {
   const bodies: { id: string; body: Astronomy.Body }[] = [
     { id: 'Sun', body: Astronomy.Body.Sun },
@@ -150,27 +152,37 @@ export function getAllGrahaSidereal(
     return { id, siderealLon: lon, isRetrograde };
   });
 
-  const rahu = normalizeDeg(getMeanRahuTropicalLon(date) - ay);
+  const rawRahu = nodeMode === 'true' ? getTrueRahuTropicalLon(date) : getMeanRahuTropicalLon(date);
+  const rahu = normalizeDeg(rawRahu - ay);
   const ketu = normalizeDeg(rahu + 180);
   result.push({ id: 'Rahu', siderealLon: rahu, isRetrograde: true });
   result.push({ id: 'Ketu', siderealLon: ketu, isRetrograde: true });
   return result;
 }
 
-export function getRiseSetForDay(dateKey: string, location: Location) {
+export function getRiseSetForDay(
+  dateKey: string,
+  location: Location,
+  sunriseMode: SunriseMode = 'upper-limb'
+) {
   const observer = new Astronomy.Observer(location.lat, location.lon, location.elevation);
   const midnightUtc = localDateTimeToUtc(dateKey, '00:00', location.ianaTimezone);
   const nextMidnightUtc = localDateTimeToUtc(addDaysToDateKey(dateKey, 1), '00:00', location.ianaTimezone);
   const startTime = Astronomy.MakeTime(midnightUtc);
   const nextStart = Astronomy.MakeTime(nextMidnightUtc);
 
-  const sr = Astronomy.SearchRiseSet(Astronomy.Body.Sun, observer, +1, startTime, 1.5);
+  const searchSun = (dir: 1 | -1, from: Astronomy.AstroTime) =>
+    sunriseMode === 'disc-center'
+      ? Astronomy.SearchAltitude(Astronomy.Body.Sun, observer, dir, from, 1.5, 0)
+      : Astronomy.SearchRiseSet(Astronomy.Body.Sun, observer, dir, from, 1.5);
+
+  const sr = searchSun(+1, startTime);
   const sunrise = sr ? sr.date : new Date(midnightUtc.getTime() + 6 * 3600000);
 
-  const ss = Astronomy.SearchRiseSet(Astronomy.Body.Sun, observer, -1, Astronomy.MakeTime(sunrise), 1.5);
+  const ss = searchSun(-1, Astronomy.MakeTime(sunrise));
   const sunset = ss ? ss.date : new Date(sunrise.getTime() + 12 * 3600000);
 
-  const nsr = Astronomy.SearchRiseSet(Astronomy.Body.Sun, observer, +1, Astronomy.MakeTime(sunset), 1.5);
+  const nsr = searchSun(+1, Astronomy.MakeTime(sunset));
   const nextSunrise = nsr ? nsr.date : new Date(sunrise.getTime() + 24 * 3600000);
 
   // Moonrise/Moonset falling on this local civil date
