@@ -6,14 +6,17 @@ import {
   computeAshtakoota,
   computeKundali,
   computePanchangDay,
+  computeYearEclipses,
   computeYearFestivals,
   findMuhurats,
+  findNearestCity,
   findNextLunarAnniversaries,
   generateDailySankalpa,
   generateFestivalsIcs,
   getAyanamsaDeg,
   getBodyTropicalLonECT,
   getCityById,
+  GLOBAL_CITIES,
   getVedicTime,
   normalizeDeg,
   wrapSignedDeg,
@@ -137,5 +140,74 @@ describe('@surya/panchang-core astronomical & Vedic engine', () => {
     const ics = generateFestivalsIcs(computeYearFestivals(2026, varanasi).slice(0, 5), varanasi);
     assert.ok(ics.startsWith('BEGIN:VCALENDAR'));
     assert.ok(ics.endsWith('END:VCALENDAR'));
+  });
+
+  it('passes 2025-2030 multi-year festival regression suite in Varanasi', () => {
+    const varanasi = getCityById('varanasi');
+    const requiredIds = [
+      'sankranti-9',
+      'basant-panchami',
+      'maha-shivaratri',
+      'holi-dhulandi',
+      'ugadi-gudi-padwa',
+      'ram-navami',
+      'akshaya-tritiya',
+      'janmashtami',
+      'ganesh-chaturthi',
+      'sharad-navaratri',
+      'durga-ashtami',
+      'vijayadashami',
+      'karwa-chauth',
+      'dhanteras',
+      'diwali',
+      'govardhan-puja',
+      'bhai-dooj',
+      'geeta-jayanti',
+    ];
+
+    for (const year of [2025, 2026, 2027, 2028, 2029, 2030]) {
+      const fests = computeYearFestivals(year, varanasi);
+      for (const id of requiredIds) {
+        assert.ok(
+          fests.some((f) => f.id === id),
+          `Missing festival ${id} in year ${year} (Varanasi)`
+        );
+      }
+      const eks = fests.filter((f) => f.category === 'ekadashi');
+      assert.ok(eks.length >= 20, `Year ${year}: expected >=20 Ekadashis, got ${eks.length}`);
+      for (const ek of eks) {
+        assert.ok(ek.paranaWindow && ek.paranaWindow.end > ek.paranaWindow.start, `Bad parana in ${year}: ${ek.name}`);
+      }
+    }
+  });
+
+  it('validates 2026 festivals across multiple global timezones and moonrise on Sankashti', () => {
+    for (const cityId of ['varanasi', 'mumbai', 'new-york', 'london', 'sydney']) {
+      const city = getCityById(cityId);
+      const fests = computeYearFestivals(2026, city);
+      assert.ok(fests.some((f) => f.id === 'diwali'), `Missing Diwali 2026 in ${city.name}`);
+      assert.ok(fests.some((f) => f.id === 'sankranti-9'), `Missing Makar Sankranti 2026 in ${city.name}`);
+      const eks = fests.filter((f) => f.category === 'ekadashi');
+      assert.ok(eks.length >= 20, `Too few Ekadashis in ${city.name}: ${eks.length}`);
+      for (const ek of eks) {
+        assert.ok(ek.paranaWindow && ek.paranaWindow.end > ek.paranaWindow.start, `Bad parana in ${city.name}: ${ek.name}`);
+      }
+      const karwa = fests.find((f) => f.id === 'karwa-chauth');
+      assert.ok(karwa?.moonriseTime instanceof Date, `Expected moonriseTime on Karwa Chauth in ${city.name}`);
+    }
+  });
+
+  it('computes 2026 eclipses (Grahan) with Sutak and supports 120+ cities & nearest-city lookup', () => {
+    const varanasi = getCityById('varanasi');
+    const eclipses = computeYearEclipses(2026, varanasi);
+    const marchLunar = eclipses.find((e) => e.kind === 'lunar' && e.dateKey === '2026-03-03');
+    assert.ok(marchLunar, 'Expected March 3, 2026 lunar eclipse');
+    assert.ok(marchLunar.startTime < marchLunar.peakTime && marchLunar.peakTime < marchLunar.endTime);
+    if (marchLunar.visibleLocally && marchLunar.eclipseType !== 'penumbral') {
+      assert.ok(marchLunar.sutakStart && marchLunar.sutakEnd && marchLunar.sutakStart < marchLunar.startTime);
+    }
+
+    assert.ok(GLOBAL_CITIES.length >= 120, `Expected >=120 cities, got ${GLOBAL_CITIES.length}`);
+    assert.equal(findNearestCity(19.08, 72.88).id, 'mumbai');
   });
 });

@@ -8,6 +8,7 @@ import {
 import {
   ChevronLeft,
   ChevronRight,
+  Crosshair,
   Globe2,
   Share2,
   Sparkles,
@@ -16,6 +17,7 @@ import {
   Moon,
   ScrollText,
   Info,
+  X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { MoonPhaseOrb } from '../components/MoonPhaseOrb';
@@ -34,11 +36,16 @@ export const TodayPage: React.FC = () => {
     activeProfile,
     setView,
     openOnboarding,
+    isFirstVisit,
+    dismissWelcome,
+    detectGpsLocation,
+    todayEclipse,
   } = useApp();
 
   const tz = day.location.ianaTimezone;
   const [slotTab, setSlotTab] = useState<'choghadiya' | 'hora'>('choghadiya');
   const [expandedLimb, setExpandedLimb] = useState<string | null>(null);
+  const [gpsBusy, setGpsBusy] = useState(false);
 
   const vedicTime = useMemo(() => getVedicTime(now, day.sunrise), [now, day.sunrise]);
   const personal = useMemo(
@@ -72,6 +79,83 @@ export const TodayPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
+      {/* First-Visit Non-Intrusive Welcome Strip */}
+      {isFirstVisit && (
+        <div
+          className="surface-card p-4 flex flex-wrap items-center justify-between gap-3 border"
+          style={{ background: 'var(--accent-soft)', borderColor: 'var(--accent)' }}
+        >
+          <div className="text-xs sm:text-sm">
+            <strong>Welcome to Surya Panchang!</strong> Set your exact city &amp; tradition for accurate local Tithi, Ekadashi Parana, and Rahu Kaal.
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={gpsBusy}
+              onClick={async () => {
+                setGpsBusy(true);
+                try {
+                  await detectGpsLocation();
+                  dismissWelcome();
+                } catch {
+                  openOnboarding();
+                } finally {
+                  setGpsBusy(false);
+                }
+              }}
+              className="px-3 py-1.5 rounded-xl text-xs font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+              style={{ background: 'var(--accent)' }}
+            >
+              <Crosshair className="w-3.5 h-3.5" />
+              {gpsBusy ? 'Locating…' : 'Use GPS'}
+            </button>
+            <button
+              type="button"
+              onClick={openOnboarding}
+              className="px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer"
+              style={{ background: 'var(--card)', borderColor: 'var(--card-border)' }}
+            >
+              Quick Setup
+            </button>
+            <button type="button" onClick={dismissWelcome} className="p-1 opacity-70 hover:opacity-100 cursor-pointer" aria-label="Dismiss welcome">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Eclipse (Grahan) Alert Banner */}
+      {todayEclipse && (
+        <div
+          className="surface-card p-4 border flex flex-wrap items-center justify-between gap-3"
+          style={{
+            background: todayEclipse.visibleLocally ? 'var(--bad-soft)' : 'var(--gold-soft)',
+            borderColor: todayEclipse.visibleLocally ? 'var(--bad)' : 'var(--gold)',
+          }}
+        >
+          <div className="text-xs sm:text-sm space-y-0.5">
+            <div className="font-bold">
+              {todayEclipse.kind === 'solar' ? '☀' : '☾'} {todayEclipse.name}
+            </div>
+            <div style={{ color: 'var(--ink-muted)' }}>{todayEclipse.visibilityNote}</div>
+            <div className="font-mono text-xs">
+              Peak: <strong>{fmtTime(todayEclipse.peakTime, tz)}</strong>
+              {todayEclipse.sutakStart && todayEclipse.sutakEnd && (
+                <> · Sutak: <strong>{fmtTime(todayEclipse.sutakStart, tz)} – {fmtTime(todayEclipse.sutakEnd, tz)}</strong></>
+              )}
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setView('festivals')}
+            className="text-xs font-semibold underline cursor-pointer shrink-0"
+            style={{ color: 'var(--accent)' }}
+          >
+            All Eclipses →
+          </button>
+        </div>
+      )}
+
       {/* Date Stepper Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">

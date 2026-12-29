@@ -1,15 +1,18 @@
-import React from 'react';
-import { GLOBAL_CITIES } from '@surya/panchang-core';
+import React, { useState } from 'react';
 import {
   Calendar,
+  ChevronDown,
   Compass,
+  Flag,
+  MapPin,
   Moon,
   ScrollText,
+  ShieldCheck,
+  SlidersHorizontal,
   Sparkles,
   Sun,
   Users,
-  MapPin,
-  SlidersHorizontal,
+  WifiOff,
 } from 'lucide-react';
 import { AppProvider, useApp, type AppView } from './context/AppContext';
 import { TodayPage } from './pages/TodayPage';
@@ -19,6 +22,8 @@ import { MuhuratPage } from './pages/MuhuratPage';
 import { KundaliPage } from './pages/KundaliPage';
 import { FamilySankalpaPage } from './pages/FamilySankalpaPage';
 import { OnboardingModal } from './components/OnboardingModal';
+import { CityPickerModal } from './components/CityPickerModal';
+import { LegalModal } from './components/LegalModal';
 
 const NAV_ITEMS: { id: AppView; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: 'today', label: 'Today', icon: Sun },
@@ -34,13 +39,30 @@ const Shell: React.FC = () => {
     view,
     setView,
     location,
-    setCityId,
+    dateKey,
+    panchangDay,
+    options,
     theme,
     toggleTheme,
     seniorMode,
     toggleSeniorMode,
     openOnboarding,
   } = useApp();
+
+  const [cityPickerOpen, setCityPickerOpen] = useState(false);
+  const [legalOpen, setLegalOpen] = useState(false);
+
+  const issueTitle = encodeURIComponent(
+    `Date/timing discrepancy: ${location.name} (${dateKey})`
+  );
+  const issueBody = encodeURIComponent(
+    `City: ${location.name}, ${location.country} (${location.lat.toFixed(2)}, ${location.lon.toFixed(2)})\n` +
+      `Date: ${dateKey}\n` +
+      `Calendar system: ${options.calendarSystem} / ${options.sampradaya}\n` +
+      `Displayed Tithi: ${panchangDay.tithi.name}\n\n` +
+      `Expected value / notes:\n`
+  );
+  const feedbackUrl = `https://github.com/sabhishek78/surya-panchang/issues/new?title=${issueTitle}&body=${issueBody}`;
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -92,27 +114,19 @@ const Shell: React.FC = () => {
             })}
           </nav>
 
-          {/* City + Accessibility + Theme Controls */}
+          {/* City Picker + Accessibility + Theme Controls */}
           <div className="flex items-center gap-1.5 sm:gap-2">
-            <div
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs"
-              style={{ background: 'var(--card)', borderColor: 'var(--card-border)' }}
+            <button
+              type="button"
+              onClick={() => setCityPickerOpen(true)}
+              aria-label="Choose city or GPS location"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer hover:opacity-85 max-w-[165px] sm:max-w-[200px]"
+              style={{ background: 'var(--card)', borderColor: 'var(--card-border)', color: 'var(--ink)' }}
             >
               <MapPin className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
-              <select
-                value={location.id}
-                onChange={(e) => setCityId(e.target.value)}
-                aria-label="Select city"
-                className="bg-transparent font-semibold focus:outline-none max-w-[115px] sm:max-w-[150px] cursor-pointer"
-                style={{ color: 'var(--ink)' }}
-              >
-                {GLOBAL_CITIES.map((c) => (
-                  <option key={c.id} value={c.id} style={{ background: 'var(--card)', color: 'var(--ink)' }}>
-                    {c.name} ({c.country === 'India' ? 'IN' : c.country})
-                  </option>
-                ))}
-              </select>
-            </div>
+              <span className="truncate">{location.name}</span>
+              <ChevronDown className="w-3.5 h-3.5 shrink-0 opacity-60" />
+            </button>
 
             <button
               type="button"
@@ -152,7 +166,7 @@ const Shell: React.FC = () => {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-6 pb-24 lg:pb-12">
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-6 pb-8">
         {view === 'today' && <TodayPage />}
         {view === 'calendar' && <CalendarPage />}
         {view === 'festivals' && <FestivalsPage />}
@@ -161,11 +175,39 @@ const Shell: React.FC = () => {
         {view === 'family' && <FamilySankalpaPage />}
       </main>
 
-      {/* Footer */}
-      <footer className="hidden lg:block border-t py-6 text-center text-xs" style={{ borderColor: 'var(--card-border)', color: 'var(--ink-muted)' }}>
-        <div className="max-w-6xl mx-auto px-4 flex items-center justify-between">
-          <span>Surya Panchang · Built with MIT-licensed Astronomy Engine · 100% Offline & Ad-Free</span>
-          <span>Zero fear-mongering · Zero dark patterns · Shared engine across Web & React Native</span>
+      {/* Footer (visible on desktop & mobile above bottom nav) */}
+      <footer
+        className="border-t py-5 pb-24 lg:pb-6 text-xs"
+        style={{ borderColor: 'var(--card-border)', color: 'var(--ink-muted)' }}
+      >
+        <div className="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+            <span
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-semibold"
+              style={{ background: 'var(--good-soft)', color: 'var(--good)' }}
+            >
+              <WifiOff className="w-3 h-3" /> Offline-Ready PWA
+            </span>
+            <span>Drik Ganita · Zero Tracking · Zero Ads</span>
+          </div>
+          <div className="flex items-center gap-4 font-semibold">
+            <button
+              type="button"
+              onClick={() => setLegalOpen(true)}
+              className="inline-flex items-center gap-1 hover:underline cursor-pointer"
+            >
+              <ShieldCheck className="w-3.5 h-3.5" /> Privacy &amp; Disclaimer
+            </button>
+            <a
+              href={feedbackUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 hover:underline"
+              style={{ color: 'var(--accent)' }}
+            >
+              <Flag className="w-3.5 h-3.5" /> Report Discrepancy
+            </a>
+          </div>
         </div>
       </footer>
 
@@ -192,6 +234,8 @@ const Shell: React.FC = () => {
         })}
       </nav>
 
+      <CityPickerModal open={cityPickerOpen} onClose={() => setCityPickerOpen(false)} />
+      <LegalModal open={legalOpen} onClose={() => setLegalOpen(false)} />
       <OnboardingModal />
     </div>
   );

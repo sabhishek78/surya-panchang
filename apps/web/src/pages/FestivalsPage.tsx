@@ -1,18 +1,27 @@
 import React, { useMemo, useState } from 'react';
-import { computeYearFestivals, generateFestivalsIcs, type FestivalEvent } from '@surya/panchang-core';
-import { CalendarPlus, Search } from 'lucide-react';
+import {
+  computeYearEclipses,
+  computeYearFestivals,
+  generateFestivalsIcs,
+  type FestivalEvent,
+} from '@surya/panchang-core';
+import { CalendarPlus, Moon, Search, Sun } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { downloadTextFile, fmtShortDate, fmtTime } from '../utils/format';
+
+type TabFilter = 'all' | FestivalEvent['category'] | 'eclipses';
 
 export const FestivalsPage: React.FC = () => {
   const { location, options, sampradaya, setSampradaya, setDateKey, setView } = useApp();
   const [year, setYear] = useState(2026);
-  const [category, setCategory] = useState<'all' | FestivalEvent['category']>('all');
+  const [category, setCategory] = useState<TabFilter>('all');
   const [query, setQuery] = useState('');
 
   const allEvents = useMemo(() => computeYearFestivals(year, location, options), [year, location, options]);
+  const eclipses = useMemo(() => computeYearEclipses(year, location), [year, location]);
 
   const filtered = useMemo(() => {
+    if (category === 'eclipses') return [];
     return allEvents.filter((e) => {
       if (category !== 'all' && e.category !== category) return false;
       if (query.trim()) {
@@ -24,17 +33,18 @@ export const FestivalsPage: React.FC = () => {
   }, [allEvents, category, query]);
 
   const handleExport = () => {
-    const ics = generateFestivalsIcs(filtered, location, `Surya Panchang ${year}`);
+    const ics = generateFestivalsIcs(filtered.length ? filtered : allEvents, location, `Surya Panchang ${year}`);
     downloadTextFile(`surya-panchang-festivals-${location.id}-${year}.ics`, ics, 'text/calendar;charset=utf-8');
   };
 
-  const tabs: { id: 'all' | FestivalEvent['category']; label: string }[] = [
+  const tabs: { id: TabFilter; label: string }[] = [
     { id: 'all', label: `All (${allEvents.length})` },
     { id: 'major', label: 'Major Festivals' },
     { id: 'ekadashi', label: 'Ekadashi & Parana' },
     { id: 'vrat', label: 'Pradosh & Sankashti' },
     { id: 'sankranti', label: 'Sankranti' },
     { id: 'lunar', label: 'Purnima & Amavasya' },
+    { id: 'eclipses', label: `Eclipses (${eclipses.length})` },
   ];
 
   return (
@@ -42,9 +52,9 @@ export const FestivalsPage: React.FC = () => {
       <section className="surface-card p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
-            <h1 className="font-display text-3xl font-bold">Festivals, Vrats & Nirnaya ({year})</h1>
+            <h1 className="font-display text-3xl font-bold">Festivals, Vrats &amp; Eclipses ({year})</h1>
             <p className="text-xs sm:text-sm" style={{ color: 'var(--ink-muted)' }}>
-              Dynamically calculated for <strong>{location.name}</strong> with exact Shastric rules & Ekadashi Parana windows
+              Dynamically calculated for <strong>{location.name}</strong> with Shastric rules, Parana &amp; Grahan Sutak times
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -94,7 +104,8 @@ export const FestivalsPage: React.FC = () => {
               placeholder="Search Diwali, Ekadashi..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 rounded-xl border text-sm"
+              disabled={category === 'eclipses'}
+              className="w-full pl-9 pr-3 py-2 rounded-xl border text-sm disabled:opacity-50"
               style={{ background: 'var(--bg-subtle)', borderColor: 'var(--card-border)', color: 'var(--ink)' }}
             />
           </div>
@@ -117,56 +128,125 @@ export const FestivalsPage: React.FC = () => {
           </div>
         </div>
 
-        {/* List */}
-        <div className="space-y-3">
-          {filtered.map((ev) => (
-            <div
-              key={`${ev.id}-${ev.dateKey}`}
-              className="rounded-2xl border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-              style={{ background: 'var(--bg-subtle)', borderColor: 'var(--card-border)' }}
-            >
-              <div className="space-y-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-bold text-base">{ev.name}</span>
-                  <span className="font-devanagari text-xs opacity-75">{ev.sanskrit}</span>
-                  {ev.sampradayaNote && (
+        {category === 'eclipses' ? (
+          <div className="space-y-3">
+            {eclipses.map((ec) => (
+              <div
+                key={ec.id}
+                className="rounded-2xl border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                style={{
+                  background: 'var(--bg-subtle)',
+                  borderColor: ec.visibleLocally ? 'var(--accent)' : 'var(--card-border)',
+                }}
+              >
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {ec.kind === 'solar' ? (
+                      <Sun className="w-4 h-4" style={{ color: 'var(--accent)' }} />
+                    ) : (
+                      <Moon className="w-4 h-4" style={{ color: 'var(--gold)' }} />
+                    )}
+                    <span className="font-bold text-base">{ec.name}</span>
+                    <span className="font-devanagari text-xs opacity-75">{ec.sanskrit}</span>
                     <span
                       className="text-[10px] font-bold px-2 py-0.5 rounded-full"
-                      style={{ background: 'var(--gold-soft)', color: 'var(--gold)' }}
+                      style={{
+                        background: ec.visibleLocally ? 'var(--accent-soft)' : 'var(--card)',
+                        color: ec.visibleLocally ? 'var(--accent)' : 'var(--ink-muted)',
+                      }}
                     >
-                      {ev.sampradayaNote}
+                      {ec.visibleLocally ? `Visible in ${location.name}` : 'Not visible locally'}
                     </span>
+                  </div>
+                  <p className="text-xs sm:text-sm" style={{ color: 'var(--ink-muted)' }}>
+                    {ec.visibilityNote}
+                  </p>
+                  <div className="text-xs font-mono">
+                    Start: <strong>{fmtTime(ec.startTime, location.ianaTimezone)}</strong> · Peak:{' '}
+                    <strong>{fmtTime(ec.peakTime, location.ianaTimezone)}</strong> · End:{' '}
+                    <strong>{fmtTime(ec.endTime, location.ianaTimezone)}</strong> · {ec.obscurationPct}% max
+                  </div>
+                  {ec.sutakStart && ec.sutakEnd && (
+                    <div className="text-xs font-semibold" style={{ color: 'var(--bad)' }}>
+                      Sutak Kaal: {fmtTime(ec.sutakStart, location.ianaTimezone)} –{' '}
+                      {fmtTime(ec.sutakEnd, location.ianaTimezone)}
+                    </div>
                   )}
                 </div>
-                <p className="text-xs sm:text-sm" style={{ color: 'var(--ink-muted)' }}>{ev.description}</p>
-                <div className="text-[11px] opacity-80">
-                  <strong>Nirnaya:</strong> {ev.nirnayaNote}
-                </div>
-                {ev.paranaWindow && (
-                  <div className="text-xs font-semibold pt-0.5" style={{ color: 'var(--good)' }}>
-                    Parana (Break-fast): {fmtTime(ev.paranaWindow.start, location.ianaTimezone)} –{' '}
-                    {fmtTime(ev.paranaWindow.end, location.ianaTimezone)} (next day)
-                  </div>
-                )}
-              </div>
 
-              <div className="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0">
-                <span className="text-sm font-bold whitespace-nowrap">{fmtShortDate(ev.dateKey)}</span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setDateKey(ev.dateKey);
-                    setView('today');
-                  }}
-                  className="text-xs font-semibold underline cursor-pointer"
-                  style={{ color: 'var(--accent)' }}
-                >
-                  Open Panchang →
-                </button>
+                <div className="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0">
+                  <span className="text-sm font-bold whitespace-nowrap">{fmtShortDate(ec.dateKey)}</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDateKey(ec.dateKey);
+                      setView('today');
+                    }}
+                    className="text-xs font-semibold underline cursor-pointer"
+                    style={{ color: 'var(--accent)' }}
+                  >
+                    Open Panchang →
+                  </button>
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {filtered.map((ev) => (
+              <div
+                key={`${ev.id}-${ev.dateKey}`}
+                className="rounded-2xl border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                style={{ background: 'var(--bg-subtle)', borderColor: 'var(--card-border)' }}
+              >
+                <div className="space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-bold text-base">{ev.name}</span>
+                    <span className="font-devanagari text-xs opacity-75">{ev.sanskrit}</span>
+                    {ev.sampradayaNote && (
+                      <span
+                        className="text-[10px] font-bold px-2 py-0.5 rounded-full"
+                        style={{ background: 'var(--gold-soft)', color: 'var(--gold)' }}
+                      >
+                        {ev.sampradayaNote}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs sm:text-sm" style={{ color: 'var(--ink-muted)' }}>{ev.description}</p>
+                  <div className="text-[11px] opacity-80">
+                    <strong>Nirnaya:</strong> {ev.nirnayaNote}
+                  </div>
+                  {ev.moonriseTime && (
+                    <div className="text-xs font-semibold pt-0.5" style={{ color: 'var(--gold)' }}>
+                      Moonrise ({location.name}): {fmtTime(ev.moonriseTime, location.ianaTimezone)}
+                    </div>
+                  )}
+                  {ev.paranaWindow && (
+                    <div className="text-xs font-semibold pt-0.5" style={{ color: 'var(--good)' }}>
+                      Parana (Break-fast): {fmtTime(ev.paranaWindow.start, location.ianaTimezone)} –{' '}
+                      {fmtTime(ev.paranaWindow.end, location.ianaTimezone)} (next day)
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0">
+                  <span className="text-sm font-bold whitespace-nowrap">{fmtShortDate(ev.dateKey)}</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDateKey(ev.dateKey);
+                      setView('today');
+                    }}
+                    className="text-xs font-semibold underline cursor-pointer"
+                    style={{ color: 'var(--accent)' }}
+                  >
+                    Open Panchang →
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </section>
     </div>
   );

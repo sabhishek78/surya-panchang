@@ -29,14 +29,19 @@ export const KundaliPage: React.FC = () => {
   const [bTime, setBTime] = useState('14:15');
   const [bCityId, setBCityId] = useState('mumbai');
 
+  const safeADate = /^\d{4}-\d{2}-\d{2}$/.test(aDate) ? aDate : '1995-05-14';
+  const safeATime = /^\d{2}:\d{2}$/.test(aTime) ? aTime : '09:30';
+  const safeBDate = /^\d{4}-\d{2}-\d{2}$/.test(bDate) ? bDate : '1996-11-22';
+  const safeBTime = /^\d{2}:\d{2}$/.test(bTime) ? bTime : '14:15';
+
   const chartA = useMemo(
-    () => computeKundali(aDate, aTime, getCityById(aCityId), 'lahiri'),
-    [aDate, aTime, aCityId]
+    () => computeKundali(safeADate, safeATime, getCityById(aCityId), 'lahiri'),
+    [safeADate, safeATime, aCityId]
   );
 
   const chartB = useMemo(
-    () => computeKundali(bDate, bTime, getCityById(bCityId), 'lahiri'),
-    [bDate, bTime, bCityId]
+    () => computeKundali(safeBDate, safeBTime, getCityById(bCityId), 'lahiri'),
+    [safeBDate, safeBTime, bCityId]
   );
 
   const milan = useMemo(

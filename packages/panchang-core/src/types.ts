@@ -118,7 +118,25 @@ export interface FestivalEvent {
     start: Date;
     end: Date;
   };
+  moonriseTime?: Date;
   highlightColor?: string;
+}
+
+export interface EclipseEvent {
+  id: string;
+  kind: 'lunar' | 'solar';
+  eclipseType: 'total' | 'annular' | 'partial' | 'penumbral';
+  name: string;
+  sanskrit: string;
+  dateKey: string; // local civil date in location timezone
+  visibleLocally: boolean;
+  obscurationPct: number;
+  startTime: Date;
+  peakTime: Date;
+  endTime: Date;
+  sutakStart?: Date;
+  sutakEnd?: Date;
+  visibilityNote: string;
 }
 
 export interface PanchangDay {

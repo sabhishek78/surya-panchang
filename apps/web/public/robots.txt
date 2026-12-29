@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sabhishek78.github.io/surya-panchang/sitemap.xml

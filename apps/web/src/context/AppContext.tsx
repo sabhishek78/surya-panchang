@@ -1,11 +1,14 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import {
   computePanchangDay,
+  computeYearEclipses,
+  findNearestCity,
   getCityById,
   getDateKeyInTimezone,
   getFestivalsForDate,
   GLOBAL_CITIES,
   type CalendarSystem,
+  type EclipseEvent,
   type FamilyProfile,
   type Location,
   type PanchangDay,
@@ -18,6 +21,7 @@ export type ThemeMode = 'parchment' | 'night';
 
 interface PersistedState {
   cityId: string;
+  customLocation: Location | null;
   secondaryCityId: string | null;
   calendarSystem: CalendarSystem;
   sampradaya: Sampradaya;
@@ -31,6 +35,7 @@ interface PersistedState {
 
 const DEFAULT_STATE: PersistedState = {
   cityId: 'varanasi',
+  customLocation: null,
   secondaryCityId: 'new-york',
   calendarSystem: 'purnimanta',
   sampradaya: 'smarta',
@@ -44,6 +49,14 @@ const DEFAULT_STATE: PersistedState = {
 
 const STORAGE_KEY = 'surya_panchang_state_v1';
 
+export function isValidDateKey(value: string | null | undefined): value is string {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [y, m, d] = value.split('-').map(Number);
+  if (y < 1900 || y > 2150 || m < 1 || m > 12 || d < 1 || d > 31) return false;
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+
 function loadInitialState(): PersistedState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -55,6 +68,7 @@ function loadInitialState(): PersistedState {
       ...DEFAULT_STATE,
       ...parsed,
       cityId: validCity ?? parsed.cityId ?? DEFAULT_STATE.cityId,
+      customLocation: validCity ? null : parsed.customLocation ?? null,
     };
   } catch {
     return DEFAULT_STATE;
@@ -72,6 +86,8 @@ interface AppContextValue {
   setView: (v: AppView) => void;
   location: Location;
   setCityId: (id: string) => void;
+  setCustomLocation: (loc: Location) => void;
+  detectGpsLocation: () => Promise<Location>;
   secondaryLocation: Location | null;
   setSecondaryCityId: (id: string | null) => void;
   dateKey: string;
@@ -94,8 +110,11 @@ interface AppContextValue {
   setActiveProfileId: (id: string | null) => void;
   panchangDay: PanchangDay;
   secondaryPanchangDay: PanchangDay | null;
+  todayEclipse: EclipseEvent | null;
   options: { calendarSystem: CalendarSystem; sampradaya: Sampradaya; ayanamsa: 'lahiri'; regionalStyle: RegionalStyle };
   now: Date;
+  isFirstVisit: boolean;
+  dismissWelcome: () => void;
   showOnboarding: boolean;
   completeOnboarding: () => void;
   openOnboarding: () => void;
@@ -109,17 +128,27 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [now, setNow] = useState<Date>(() => new Date());
   const [showOnboarding, setShowOnboarding] = useState(false);
 
-  const location = useMemo(() => getCityById(state.cityId), [state.cityId]);
+  const location = useMemo<Location>(
+    () => state.customLocation ?? getCityById(state.cityId),
+    [state.customLocation, state.cityId]
+  );
+
   const secondaryLocation = useMemo(
     () => (state.secondaryCityId ? getCityById(state.secondaryCityId) : null),
     [state.secondaryCityId]
   );
 
-  const [dateKey, setDateKey] = useState<string>(() => {
+  const [dateKey, setDateKeyRaw] = useState<string>(() => {
     const paramDate = new URLSearchParams(window.location.search).get('date');
-    if (paramDate && /^\d{4}-\d{2}-\d{2}$/.test(paramDate)) return paramDate;
+    if (isValidDateKey(paramDate)) return paramDate;
     return getDateKeyInTimezone(new Date(), location.ianaTimezone);
   });
+
+  const setDateKey = useCallback((nextKey: string) => {
+    if (isValidDateKey(nextKey)) {
+      setDateKeyRaw(nextKey);
+    }
+  }, []);
 
   // Refresh live clock every 30s for countdowns & Vedic time
   useEffect(() => {
@@ -165,6 +194,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return base;
   }, [dateKey, secondaryLocation, options]);
 
+  const activeYear = Number(dateKey.slice(0, 4));
+  const yearEclipses = useMemo(
+    () => computeYearEclipses(activeYear, location),
+    [activeYear, location]
+  );
+  const todayEclipse = useMemo(
+    () => yearEclipses.find((e) => e.dateKey === dateKey) ?? null,
+    [yearEclipses, dateKey]
+  );
+
   // SEO URL query sync + dynamic document.title
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -177,7 +216,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const viewTitles: Record<AppView, string> = {
       today: `Panchang for ${location.name} (${dateKey}) — ${panchangDay.tithi.name} | Surya Panchang`,
       calendar: `Hindu Calendar ${dateKey.slice(0, 7)} — ${location.name} | Surya Panchang`,
-      festivals: `Hindu Festivals & Ekadashi ${dateKey.slice(0, 4)} — ${location.name} | Surya Panchang`,
+      festivals: `Hindu Festivals, Ekadashi & Eclipses ${dateKey.slice(0, 4)} — ${location.name} | Surya Panchang`,
       muhurat: `Shubh Muhurat Finder — ${location.name} | Surya Panchang`,
       kundali: `Vedic Kundali, Dasha & Ashtakoota Milan | Surya Panchang`,
       family: `Daily Sankalpa & Family Lunar Anniversaries | Surya Panchang`,
@@ -190,23 +229,97 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [state.profiles, state.activeProfileId]
   );
 
+  const syncDateIfViewingToday = useCallback(
+    (prevLoc: Location, nextLoc: Location) => {
+      const rightNow = new Date();
+      const prevToday = getDateKeyInTimezone(rightNow, prevLoc.ianaTimezone);
+      if (dateKey === prevToday) {
+        setDateKeyRaw(getDateKeyInTimezone(rightNow, nextLoc.ianaTimezone));
+      }
+    },
+    [dateKey]
+  );
+
+  const setCityId = useCallback(
+    (id: string) => {
+      const next = getCityById(id);
+      syncDateIfViewingToday(location, next);
+      setState((prev) => ({
+        ...prev,
+        cityId: id,
+        customLocation: null,
+        calendarSystem: prev.onboarded ? prev.calendarSystem : next.defaultCalendarSystem,
+      }));
+    },
+    [location, syncDateIfViewingToday]
+  );
+
+  const setCustomLocation = useCallback(
+    (loc: Location) => {
+      syncDateIfViewingToday(location, loc);
+      setState((prev) => ({
+        ...prev,
+        customLocation: loc,
+        calendarSystem: prev.onboarded ? prev.calendarSystem : loc.defaultCalendarSystem,
+      }));
+    },
+    [location, syncDateIfViewingToday]
+  );
+
+  const detectGpsLocation = useCallback((): Promise<Location> => {
+    return new Promise((resolve, reject) => {
+      if (typeof navigator === 'undefined' || !navigator.geolocation) {
+        reject(new Error('Geolocation is not supported by this browser.'));
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const { latitude, longitude, altitude } = pos.coords;
+          const nearest = findNearestCity(latitude, longitude);
+          const browserTz =
+            Intl.DateTimeFormat().resolvedOptions().timeZone || nearest.ianaTimezone;
+          const gpsLoc: Location = {
+            id: `gps-${latitude.toFixed(2)}-${longitude.toFixed(2)}`,
+            name: nearest.name,
+            region: `Near ${nearest.region}`,
+            country: nearest.country,
+            lat: latitude,
+            lon: longitude,
+            elevation: Math.max(0, Math.round(altitude ?? nearest.elevation)),
+            ianaTimezone: browserTz,
+            defaultCalendarSystem: nearest.defaultCalendarSystem,
+            regionalLabel: `GPS · ${nearest.regionalLabel}`,
+            isIndia: browserTz === 'Asia/Kolkata' || nearest.isIndia,
+          };
+          setCustomLocation(gpsLoc);
+          resolve(gpsLoc);
+        },
+        (err) => {
+          reject(
+            new Error(
+              err.code === err.PERMISSION_DENIED
+                ? 'Location permission denied. Please choose a city from search or enter coordinates.'
+                : 'Could not get GPS fix right now. Please search your city instead.'
+            )
+          );
+        },
+        { timeout: 10000, maximumAge: 300000 }
+      );
+    });
+  }, [setCustomLocation]);
+
   const value: AppContextValue = {
     view,
     setView,
     location,
-    setCityId: (id) => {
-      const next = getCityById(id);
-      setState((prev) => ({
-        ...prev,
-        cityId: id,
-        calendarSystem: prev.onboarded ? prev.calendarSystem : next.defaultCalendarSystem,
-      }));
-    },
+    setCityId,
+    setCustomLocation,
+    detectGpsLocation,
     secondaryLocation,
     setSecondaryCityId: (id) => setState((prev) => ({ ...prev, secondaryCityId: id })),
     dateKey,
     setDateKey,
-    jumpToToday: () => setDateKey(getDateKeyInTimezone(new Date(), location.ianaTimezone)),
+    jumpToToday: () => setDateKeyRaw(getDateKeyInTimezone(new Date(), location.ianaTimezone)),
     calendarSystem: state.calendarSystem,
     setCalendarSystem: (calendarSystem) => setState((prev) => ({ ...prev, calendarSystem })),
     sampradaya: state.sampradaya,
@@ -234,8 +347,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setActiveProfileId: (id) => setState((prev) => ({ ...prev, activeProfileId: id })),
     panchangDay,
     secondaryPanchangDay,
+    todayEclipse,
     options,
     now,
+    isFirstVisit: !state.onboarded,
+    dismissWelcome: () => setState((prev) => ({ ...prev, onboarded: true })),
     showOnboarding,
     completeOnboarding: () => {
       setState((prev) => ({ ...prev, onboarded: true }));

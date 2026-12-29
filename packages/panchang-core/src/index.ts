@@ -5,6 +5,7 @@ export * from './ephemeris';
 export * from './timings';
 export * from './panchang';
 export * from './festivals';
+export * from './eclipses';
 export * from './personalization';
 export * from './sankalpa';
 export * from './kundali';

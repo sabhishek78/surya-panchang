@@ -48,10 +48,128 @@ export const GLOBAL_CITIES: Location[] = [
   { id: 'melbourne', name: 'Melbourne', region: 'Victoria', country: 'Australia', lat: -37.8136, lon: 144.9631, elevation: 31, ianaTimezone: 'Australia/Melbourne', defaultCalendarSystem: 'amanta', regionalLabel: 'AEST/AEDT', isIndia: false },
   { id: 'auckland', name: 'Auckland', region: 'Auckland', country: 'New Zealand', lat: -36.8485, lon: 174.7633, elevation: 26, ianaTimezone: 'Pacific/Auckland', defaultCalendarSystem: 'purnimanta', regionalLabel: 'NZST/NZDT', isIndia: false },
   { id: 'nairobi', name: 'Nairobi', region: 'Nairobi', country: 'Kenya', lat: -1.2921, lon: 36.8219, elevation: 1795, ianaTimezone: 'Africa/Nairobi', defaultCalendarSystem: 'amanta', regionalLabel: 'EAT', isIndia: false },
+  // More Indian metros, state capitals & pilgrimage towns
+  { id: 'indore', name: 'Indore', region: 'Madhya Pradesh', country: 'India', lat: 22.7196, lon: 75.8577, elevation: 553, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'purnimanta', regionalLabel: 'Malwa Panchang', isIndia: true },
+  { id: 'bhopal', name: 'Bhopal', region: 'Madhya Pradesh', country: 'India', lat: 23.2599, lon: 77.4126, elevation: 527, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'purnimanta', regionalLabel: 'North Indian', isIndia: true },
+  { id: 'gwalior', name: 'Gwalior', region: 'Madhya Pradesh', country: 'India', lat: 26.2183, lon: 78.1828, elevation: 197, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'purnimanta', regionalLabel: 'North Indian', isIndia: true },
+  { id: 'jabalpur', name: 'Jabalpur', region: 'Madhya Pradesh', country: 'India', lat: 23.1815, lon: 79.9864, elevation: 411, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'purnimanta', regionalLabel: 'North Indian', isIndia: true },
+  { id: 'surat', name: 'Surat', region: 'Gujarat', country: 'India', lat: 21.1702, lon: 72.8311, elevation: 13, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'amanta', regionalLabel: 'Gujarati Panchang', isIndia: true },
+  { id: 'vadodara', name: 'Vadodara', region: 'Gujarat', country: 'India', lat: 22.3072, lon: 73.1812, elevation: 39, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'amanta', regionalLabel: 'Gujarati Panchang', isIndia: true },
+  { id: 'rajkot', name: 'Rajkot', region: 'Gujarat', country: 'India', lat: 22.3039, lon: 70.8022, elevation: 128, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'amanta', regionalLabel: 'Gujarati Panchang', isIndia: true },
+  { id: 'dwarka', name: 'Dwarka', region: 'Gujarat', country: 'India', lat: 22.2442, lon: 68.9685, elevation: 12, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'amanta', regionalLabel: 'Gujarati Panchang', isIndia: true },
+  { id: 'nagpur', name: 'Nagpur', region: 'Maharashtra', country: 'India', lat: 21.1458, lon: 79.0882, elevation: 310, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'amanta', regionalLabel: 'Marathi Panchang', isIndia: true },
+  { id: 'nashik', name: 'Nashik', region: 'Maharashtra', country: 'India', lat: 19.9975, lon: 73.7898, elevation: 584, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'amanta', regionalLabel: 'Marathi Panchang', isIndia: true },
+  { id: 'thane', name: 'Thane', region: 'Maharashtra', country: 'India', lat: 19.2183, lon: 72.9781, elevation: 9, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'amanta', regionalLabel: 'Marathi Panchang', isIndia: true },
+  { id: 'shirdi', name: 'Shirdi', region: 'Maharashtra', country: 'India', lat: 19.7669, lon: 74.4762, elevation: 504, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'amanta', regionalLabel: 'Marathi Panchang', isIndia: true },
+  { id: 'kolhapur', name: 'Kolhapur', region: 'Maharashtra', country: 'India', lat: 16.705, lon: 74.2433, elevation: 569, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'amanta', regionalLabel: 'Marathi Panchang', isIndia: true },
+  { id: 'aurangabad', name: 'Chh. Sambhajinagar', region: 'Maharashtra', country: 'India', lat: 19.8762, lon: 75.3433, elevation: 568, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'amanta', regionalLabel: 'Marathi Panchang', isIndia: true },
+  { id: 'coimbatore', name: 'Coimbatore', region: 'Tamil Nadu', country: 'India', lat: 11.0168, lon: 76.9558, elevation: 411, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'amanta', regionalLabel: 'Tamil Panchangam', isIndia: true },
+  { id: 'madurai', name: 'Madurai', region: 'Tamil Nadu', country: 'India', lat: 9.9252, lon: 78.1198, elevation: 101, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'amanta', regionalLabel: 'Tamil Panchangam', isIndia: true },
+  { id: 'trichy', name: 'Tiruchirappalli', region: 'Tamil Nadu', country: 'India', lat: 10.7905, lon: 78.7047, elevation: 88, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'amanta', regionalLabel: 'Tamil Panchangam', isIndia: true },
+  { id: 'salem', name: 'Salem', region: 'Tamil Nadu', country: 'India', lat: 11.6643, lon: 78.146, elevation: 278, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'amanta', regionalLabel: 'Tamil Panchangam', isIndia: true },
+  { id: 'rameswaram', name: 'Rameswaram', region: 'Tamil Nadu', country: 'India', lat: 9.2876, lon: 79.3129, elevation: 10, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'amanta', regionalLabel: 'Tamil Panchangam', isIndia: true },
+  { id: 'puducherry', name: 'Puducherry', region: 'Puducherry', country: 'India', lat: 11.9416, lon: 79.8083, elevation: 15, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'amanta', regionalLabel: 'Tamil Panchangam', isIndia: true },
+  { id: 'visakhapatnam', name: 'Visakhapatnam', region: 'Andhra Pradesh', country: 'India', lat: 17.6868, lon: 83.2185, elevation: 45, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'amanta', regionalLabel: 'Telugu Panchangam', isIndia: true },
+  { id: 'vijayawada', name: 'Vijayawada', region: 'Andhra Pradesh', country: 'India', lat: 16.5062, lon: 80.648, elevation: 23, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'amanta', regionalLabel: 'Telugu Panchangam', isIndia: true },
+  { id: 'warangal', name: 'Warangal', region: 'Telangana', country: 'India', lat: 17.9689, lon: 79.5941, elevation: 302, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'amanta', regionalLabel: 'Telugu Panchangam', isIndia: true },
+  { id: 'mysuru', name: 'Mysuru', region: 'Karnataka', country: 'India', lat: 12.2958, lon: 76.6394, elevation: 770, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'amanta', regionalLabel: 'Kannada Panchanga', isIndia: true },
+  { id: 'mangaluru', name: 'Mangaluru', region: 'Karnataka', country: 'India', lat: 12.9141, lon: 74.856, elevation: 22, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'amanta', regionalLabel: 'Kannada Panchanga', isIndia: true },
+  { id: 'hubballi', name: 'Hubballi', region: 'Karnataka', country: 'India', lat: 15.3647, lon: 75.124, elevation: 640, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'amanta', regionalLabel: 'Kannada Panchanga', isIndia: true },
+  { id: 'thiruvananthapuram', name: 'Thiruvananthapuram', region: 'Kerala', country: 'India', lat: 8.5241, lon: 76.9366, elevation: 10, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'amanta', regionalLabel: 'Malayalam Panchangam', isIndia: true },
+  { id: 'kozhikode', name: 'Kozhikode', region: 'Kerala', country: 'India', lat: 11.2588, lon: 75.7804, elevation: 10, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'amanta', regionalLabel: 'Malayalam Panchangam', isIndia: true },
+  { id: 'panaji', name: 'Panaji', region: 'Goa', country: 'India', lat: 15.4909, lon: 73.8278, elevation: 7, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'amanta', regionalLabel: 'Konkani / Marathi', isIndia: true },
+  { id: 'ranchi', name: 'Ranchi', region: 'Jharkhand', country: 'India', lat: 23.3441, lon: 85.3096, elevation: 651, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'purnimanta', regionalLabel: 'North Indian', isIndia: true },
+  { id: 'raipur', name: 'Raipur', region: 'Chhattisgarh', country: 'India', lat: 21.2514, lon: 81.6296, elevation: 298, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'purnimanta', regionalLabel: 'North Indian', isIndia: true },
+  { id: 'dehradun', name: 'Dehradun', region: 'Uttarakhand', country: 'India', lat: 30.3165, lon: 78.0322, elevation: 640, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'purnimanta', regionalLabel: 'Uttarakhand Panchang', isIndia: true },
+  { id: 'haridwar', name: 'Haridwar', region: 'Uttarakhand', country: 'India', lat: 29.9457, lon: 78.1642, elevation: 314, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'purnimanta', regionalLabel: 'North Indian', isIndia: true },
+  { id: 'rishikesh', name: 'Rishikesh', region: 'Uttarakhand', country: 'India', lat: 30.0869, lon: 78.2676, elevation: 340, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'purnimanta', regionalLabel: 'North Indian', isIndia: true },
+  { id: 'shimla', name: 'Shimla', region: 'Himachal Pradesh', country: 'India', lat: 31.1048, lon: 77.1734, elevation: 2205, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'purnimanta', regionalLabel: 'North Indian', isIndia: true },
+  { id: 'jammu', name: 'Jammu', region: 'J&K', country: 'India', lat: 32.7266, lon: 74.857, elevation: 327, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'purnimanta', regionalLabel: 'North Indian', isIndia: true },
+  { id: 'srinagar', name: 'Srinagar', region: 'J&K', country: 'India', lat: 34.0837, lon: 74.7973, elevation: 1585, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'purnimanta', regionalLabel: 'Kashmiri Panchang', isIndia: true },
+  { id: 'amritsar', name: 'Amritsar', region: 'Punjab', country: 'India', lat: 31.634, lon: 74.8723, elevation: 234, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'purnimanta', regionalLabel: 'North Indian', isIndia: true },
+  { id: 'ludhiana', name: 'Ludhiana', region: 'Punjab', country: 'India', lat: 30.901, lon: 75.8573, elevation: 244, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'purnimanta', regionalLabel: 'North Indian', isIndia: true },
+  { id: 'kanpur', name: 'Kanpur', region: 'Uttar Pradesh', country: 'India', lat: 26.4499, lon: 80.3319, elevation: 126, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'purnimanta', regionalLabel: 'North Indian', isIndia: true },
+  { id: 'agra', name: 'Agra', region: 'Uttar Pradesh', country: 'India', lat: 27.1767, lon: 78.0081, elevation: 171, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'purnimanta', regionalLabel: 'Braj Panchang', isIndia: true },
+  { id: 'mathura', name: 'Mathura', region: 'Uttar Pradesh', country: 'India', lat: 27.4924, lon: 77.6737, elevation: 174, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'purnimanta', regionalLabel: 'Braj Panchang', isIndia: true },
+  { id: 'meerut', name: 'Meerut', region: 'Uttar Pradesh', country: 'India', lat: 28.9845, lon: 77.7064, elevation: 224, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'purnimanta', regionalLabel: 'North Indian', isIndia: true },
+  { id: 'noida', name: 'Noida', region: 'Uttar Pradesh', country: 'India', lat: 28.5355, lon: 77.391, elevation: 200, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'purnimanta', regionalLabel: 'North Indian', isIndia: true },
+  { id: 'gurugram', name: 'Gurugram', region: 'Haryana', country: 'India', lat: 28.4595, lon: 77.0266, elevation: 217, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'purnimanta', regionalLabel: 'North Indian', isIndia: true },
+  { id: 'jodhpur', name: 'Jodhpur', region: 'Rajasthan', country: 'India', lat: 26.2389, lon: 73.0243, elevation: 231, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'purnimanta', regionalLabel: 'Rajasthani Panchang', isIndia: true },
+  { id: 'udaipur', name: 'Udaipur', region: 'Rajasthan', country: 'India', lat: 24.5854, lon: 73.7125, elevation: 598, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'purnimanta', regionalLabel: 'Rajasthani Panchang', isIndia: true },
+  { id: 'kota', name: 'Kota', region: 'Rajasthan', country: 'India', lat: 25.2138, lon: 75.8648, elevation: 271, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'purnimanta', regionalLabel: 'Rajasthani Panchang', isIndia: true },
+  { id: 'puri', name: 'Puri', region: 'Odisha', country: 'India', lat: 19.8135, lon: 85.8312, elevation: 6, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'purnimanta', regionalLabel: 'Odia Panji', isIndia: true },
+  { id: 'cuttack', name: 'Cuttack', region: 'Odisha', country: 'India', lat: 20.4625, lon: 85.883, elevation: 36, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'purnimanta', regionalLabel: 'Odia Panji', isIndia: true },
+  { id: 'gaya', name: 'Gaya', region: 'Bihar', country: 'India', lat: 24.7914, lon: 85.0002, elevation: 111, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'purnimanta', regionalLabel: 'North Indian', isIndia: true },
+  { id: 'siliguri', name: 'Siliguri', region: 'West Bengal', country: 'India', lat: 26.7271, lon: 88.3953, elevation: 122, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'purnimanta', regionalLabel: 'Bengali Panjika', isIndia: true },
+  { id: 'shillong', name: 'Shillong', region: 'Meghalaya', country: 'India', lat: 25.5788, lon: 91.8933, elevation: 1496, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'purnimanta', regionalLabel: 'Northeast India', isIndia: true },
+  { id: 'imphal', name: 'Imphal', region: 'Manipur', country: 'India', lat: 24.817, lon: 93.9368, elevation: 786, ianaTimezone: 'Asia/Kolkata', defaultCalendarSystem: 'purnimanta', regionalLabel: 'Northeast India', isIndia: true },
+
+  // More North America NRI hubs
+  { id: 'boston', name: 'Boston', region: 'Massachusetts', country: 'USA', lat: 42.3601, lon: -71.0589, elevation: 14, ianaTimezone: 'America/New_York', defaultCalendarSystem: 'purnimanta', regionalLabel: 'EST/EDT', isIndia: false },
+  { id: 'washington-dc', name: 'Washington DC', region: 'DC', country: 'USA', lat: 38.9072, lon: -77.0369, elevation: 12, ianaTimezone: 'America/New_York', defaultCalendarSystem: 'purnimanta', regionalLabel: 'EST/EDT', isIndia: false },
+  { id: 'philadelphia', name: 'Philadelphia', region: 'Pennsylvania', country: 'USA', lat: 39.9526, lon: -75.1652, elevation: 12, ianaTimezone: 'America/New_York', defaultCalendarSystem: 'purnimanta', regionalLabel: 'EST/EDT', isIndia: false },
+  { id: 'edison', name: 'Edison', region: 'New Jersey', country: 'USA', lat: 40.5187, lon: -74.4121, elevation: 30, ianaTimezone: 'America/New_York', defaultCalendarSystem: 'purnimanta', regionalLabel: 'EST/EDT', isIndia: false },
+  { id: 'jersey-city', name: 'Jersey City', region: 'New Jersey', country: 'USA', lat: 40.7178, lon: -74.0431, elevation: 10, ianaTimezone: 'America/New_York', defaultCalendarSystem: 'purnimanta', regionalLabel: 'EST/EDT', isIndia: false },
+  { id: 'houston', name: 'Houston', region: 'Texas', country: 'USA', lat: 29.7604, lon: -95.3698, elevation: 15, ianaTimezone: 'America/Chicago', defaultCalendarSystem: 'amanta', regionalLabel: 'CST/CDT', isIndia: false },
+  { id: 'los-angeles', name: 'Los Angeles', region: 'California', country: 'USA', lat: 34.0522, lon: -118.2437, elevation: 89, ianaTimezone: 'America/Los_Angeles', defaultCalendarSystem: 'purnimanta', regionalLabel: 'PST/PDT', isIndia: false },
+  { id: 'san-jose', name: 'San Jose', region: 'California', country: 'USA', lat: 37.3382, lon: -121.8863, elevation: 25, ianaTimezone: 'America/Los_Angeles', defaultCalendarSystem: 'amanta', regionalLabel: 'PST/PDT', isIndia: false },
+  { id: 'phoenix', name: 'Phoenix', region: 'Arizona', country: 'USA', lat: 33.4484, lon: -112.074, elevation: 331, ianaTimezone: 'America/Phoenix', defaultCalendarSystem: 'purnimanta', regionalLabel: 'MST', isIndia: false },
+  { id: 'detroit', name: 'Detroit', region: 'Michigan', country: 'USA', lat: 42.3314, lon: -83.0458, elevation: 183, ianaTimezone: 'America/Detroit', defaultCalendarSystem: 'purnimanta', regionalLabel: 'EST/EDT', isIndia: false },
+  { id: 'minneapolis', name: 'Minneapolis', region: 'Minnesota', country: 'USA', lat: 44.9778, lon: -93.265, elevation: 253, ianaTimezone: 'America/Chicago', defaultCalendarSystem: 'purnimanta', regionalLabel: 'CST/CDT', isIndia: false },
+  { id: 'raleigh', name: 'Raleigh', region: 'North Carolina', country: 'USA', lat: 35.7796, lon: -78.6382, elevation: 96, ianaTimezone: 'America/New_York', defaultCalendarSystem: 'amanta', regionalLabel: 'EST/EDT', isIndia: false },
+  { id: 'denver', name: 'Denver', region: 'Colorado', country: 'USA', lat: 39.7392, lon: -104.9903, elevation: 1609, ianaTimezone: 'America/Denver', defaultCalendarSystem: 'purnimanta', regionalLabel: 'MST/MDT', isIndia: false },
+  { id: 'miami', name: 'Miami', region: 'Florida', country: 'USA', lat: 25.7617, lon: -80.1918, elevation: 2, ianaTimezone: 'America/New_York', defaultCalendarSystem: 'purnimanta', regionalLabel: 'EST/EDT', isIndia: false },
+  { id: 'montreal', name: 'Montreal', region: 'Quebec', country: 'Canada', lat: 45.5017, lon: -73.5673, elevation: 36, ianaTimezone: 'America/Toronto', defaultCalendarSystem: 'purnimanta', regionalLabel: 'EST/EDT', isIndia: false },
+  { id: 'calgary', name: 'Calgary', region: 'Alberta', country: 'Canada', lat: 51.0447, lon: -114.0719, elevation: 1045, ianaTimezone: 'America/Edmonton', defaultCalendarSystem: 'purnimanta', regionalLabel: 'MST/MDT', isIndia: false },
+  { id: 'ottawa', name: 'Ottawa', region: 'Ontario', country: 'Canada', lat: 45.4215, lon: -75.6972, elevation: 70, ianaTimezone: 'America/Toronto', defaultCalendarSystem: 'purnimanta', regionalLabel: 'EST/EDT', isIndia: false },
+  { id: 'edmonton', name: 'Edmonton', region: 'Alberta', country: 'Canada', lat: 53.5461, lon: -113.4938, elevation: 645, ianaTimezone: 'America/Edmonton', defaultCalendarSystem: 'purnimanta', regionalLabel: 'MST/MDT', isIndia: false },
+
+  // More Europe, Middle East, Asia-Pacific, Africa & Oceania
+  { id: 'manchester', name: 'Manchester', region: 'England', country: 'UK', lat: 53.4808, lon: -2.2426, elevation: 38, ianaTimezone: 'Europe/London', defaultCalendarSystem: 'purnimanta', regionalLabel: 'GMT/BST', isIndia: false },
+  { id: 'leicester', name: 'Leicester', region: 'England', country: 'UK', lat: 52.6369, lon: -1.1398, elevation: 67, ianaTimezone: 'Europe/London', defaultCalendarSystem: 'amanta', regionalLabel: 'GMT/BST', isIndia: false },
+  { id: 'edinburgh', name: 'Edinburgh', region: 'Scotland', country: 'UK', lat: 55.9533, lon: -3.1883, elevation: 47, ianaTimezone: 'Europe/London', defaultCalendarSystem: 'purnimanta', regionalLabel: 'GMT/BST', isIndia: false },
+  { id: 'dublin', name: 'Dublin', region: 'Leinster', country: 'Ireland', lat: 53.3498, lon: -6.2603, elevation: 20, ianaTimezone: 'Europe/Dublin', defaultCalendarSystem: 'purnimanta', regionalLabel: 'GMT/IST', isIndia: false },
+  { id: 'paris', name: 'Paris', region: 'Ile-de-France', country: 'France', lat: 48.8566, lon: 2.3522, elevation: 35, ianaTimezone: 'Europe/Paris', defaultCalendarSystem: 'purnimanta', regionalLabel: 'CET/CEST', isIndia: false },
+  { id: 'munich', name: 'Munich', region: 'Bavaria', country: 'Germany', lat: 48.1351, lon: 11.582, elevation: 519, ianaTimezone: 'Europe/Berlin', defaultCalendarSystem: 'purnimanta', regionalLabel: 'CET/CEST', isIndia: false },
+  { id: 'zurich', name: 'Zurich', region: 'Zurich', country: 'Switzerland', lat: 47.3769, lon: 8.5417, elevation: 408, ianaTimezone: 'Europe/Zurich', defaultCalendarSystem: 'purnimanta', regionalLabel: 'CET/CEST', isIndia: false },
+  { id: 'stockholm', name: 'Stockholm', region: 'Stockholm', country: 'Sweden', lat: 59.3293, lon: 18.0686, elevation: 28, ianaTimezone: 'Europe/Stockholm', defaultCalendarSystem: 'purnimanta', regionalLabel: 'CET/CEST', isIndia: false },
+  { id: 'riyadh', name: 'Riyadh', region: 'Riyadh', country: 'Saudi Arabia', lat: 24.7136, lon: 46.6753, elevation: 612, ianaTimezone: 'Asia/Riyadh', defaultCalendarSystem: 'purnimanta', regionalLabel: 'AST', isIndia: false },
+  { id: 'doha', name: 'Doha', region: 'Doha', country: 'Qatar', lat: 25.2854, lon: 51.531, elevation: 10, ianaTimezone: 'Asia/Qatar', defaultCalendarSystem: 'purnimanta', regionalLabel: 'AST', isIndia: false },
+  { id: 'muscat', name: 'Muscat', region: 'Muscat', country: 'Oman', lat: 23.588, lon: 58.3829, elevation: 8, ianaTimezone: 'Asia/Muscat', defaultCalendarSystem: 'purnimanta', regionalLabel: 'GST', isIndia: false },
+  { id: 'bahrain', name: 'Manama', region: 'Capital', country: 'Bahrain', lat: 26.2285, lon: 50.586, elevation: 5, ianaTimezone: 'Asia/Bahrain', defaultCalendarSystem: 'purnimanta', regionalLabel: 'AST', isIndia: false },
+  { id: 'bangkok', name: 'Bangkok', region: 'Bangkok', country: 'Thailand', lat: 13.7563, lon: 100.5018, elevation: 2, ianaTimezone: 'Asia/Bangkok', defaultCalendarSystem: 'purnimanta', regionalLabel: 'ICT', isIndia: false },
+  { id: 'hong-kong', name: 'Hong Kong', region: 'Hong Kong', country: 'China', lat: 22.3193, lon: 114.1694, elevation: 32, ianaTimezone: 'Asia/Hong_Kong', defaultCalendarSystem: 'purnimanta', regionalLabel: 'HKT', isIndia: false },
+  { id: 'jakarta', name: 'Jakarta', region: 'Java', country: 'Indonesia', lat: -6.2088, lon: 106.8456, elevation: 8, ianaTimezone: 'Asia/Jakarta', defaultCalendarSystem: 'amanta', regionalLabel: 'WIB', isIndia: false },
+  { id: 'perth', name: 'Perth', region: 'WA', country: 'Australia', lat: -31.9505, lon: 115.8605, elevation: 31, ianaTimezone: 'Australia/Perth', defaultCalendarSystem: 'amanta', regionalLabel: 'AWST', isIndia: false },
+  { id: 'brisbane', name: 'Brisbane', region: 'Queensland', country: 'Australia', lat: -27.4698, lon: 153.0251, elevation: 28, ianaTimezone: 'Australia/Brisbane', defaultCalendarSystem: 'amanta', regionalLabel: 'AEST', isIndia: false },
+  { id: 'adelaide', name: 'Adelaide', region: 'SA', country: 'Australia', lat: -34.9285, lon: 138.6007, elevation: 48, ianaTimezone: 'Australia/Adelaide', defaultCalendarSystem: 'amanta', regionalLabel: 'ACST/ACDT', isIndia: false },
+  { id: 'johannesburg', name: 'Johannesburg', region: 'Gauteng', country: 'South Africa', lat: -26.2041, lon: 28.0473, elevation: 1753, ianaTimezone: 'Africa/Johannesburg', defaultCalendarSystem: 'amanta', regionalLabel: 'SAST', isIndia: false },
+  { id: 'cape-town', name: 'Cape Town', region: 'Western Cape', country: 'South Africa', lat: -33.9249, lon: 18.4241, elevation: 25, ianaTimezone: 'Africa/Johannesburg', defaultCalendarSystem: 'amanta', regionalLabel: 'SAST', isIndia: false },
+  { id: 'mauritius', name: 'Port Louis', region: 'Port Louis', country: 'Mauritius', lat: -20.1609, lon: 57.5012, elevation: 13, ianaTimezone: 'Indian/Mauritius', defaultCalendarSystem: 'purnimanta', regionalLabel: 'MUT', isIndia: false },
+  { id: 'suva', name: 'Suva', region: 'Central', country: 'Fiji', lat: -18.1416, lon: 178.4419, elevation: 10, ianaTimezone: 'Pacific/Fiji', defaultCalendarSystem: 'purnimanta', regionalLabel: 'FJT', isIndia: false },
 ];
 
 export function getCityById(id: string): Location {
   return GLOBAL_CITIES.find((c) => c.id === id) ?? GLOBAL_CITIES[0];
+}
+
+export function findNearestCity(lat: number, lon: number): Location {
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  let best = GLOBAL_CITIES[0];
+  let bestDist = Infinity;
+  for (const city of GLOBAL_CITIES) {
+    const dLat = toRad(city.lat - lat);
+    const dLon = toRad(city.lon - lon);
+    const a =
+      Math.sin(dLat / 2) ** 2 +
+      Math.cos(toRad(lat)) * Math.cos(toRad(city.lat)) * Math.sin(dLon / 2) ** 2;
+    const dist = 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(a)));
+    if (dist < bestDist) {
+      bestDist = dist;
+      best = city;
+    }
+  }
+  return best;
 }
 
 export interface NameMeta {

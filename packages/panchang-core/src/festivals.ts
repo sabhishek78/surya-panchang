@@ -41,7 +41,7 @@ export function computeYearFestivals(
     ...optionsInput,
   };
 
-  const cacheKey = `${year}|${location.id}|${options.sampradaya}|${options.ayanamsa}`;
+  const cacheKey = `${year}|${location.id}|${location.lat.toFixed(2)}|${location.lon.toFixed(2)}|${options.sampradaya}|${options.ayanamsa}`;
   const cached = yearCache.get(cacheKey);
   if (cached) return cached;
 
@@ -71,6 +71,10 @@ export function computeYearFestivals(
 
   // Step through every civil day in the year
   let prevEkadashiSmartaKey = '';
+  const fallbackMajor = new Map<string, FestivalEvent>();
+  const saveFallback = (ev: FestivalEvent) => {
+    if (!fallbackMajor.has(ev.id)) fallbackMajor.set(ev.id, ev);
+  };
   for (let i = 0; i < totalDays; i++) {
     const dateKey = addDaysToDateKey(`${year}-01-01`, i);
     const { sunrise, sunset, nextSunrise, moonrise } = getRiseSetForDay(dateKey, location);
@@ -95,6 +99,20 @@ export function computeYearFestivals(
     const amantaMonth = LUNAR_MONTHS[lunar.amantaIndex].name;
     const isShukla = tSunrise < 15;
     const paksha = isShukla ? 'Shukla' : 'Krishna';
+
+    const matchesMonthAndTithi = (targetMonth: string, targetTithiIdx: number): boolean => {
+      if (tSunrise === targetTithiIdx) {
+        return amantaMonth === targetMonth && !lunar.isAdhika;
+      }
+      if (tMadhyahna === targetTithiIdx) {
+        const mLunar = computeLunarMonthInfo(madhyahna, targetTithiIdx, {
+          ...options,
+          calendarSystem: 'amanta',
+        });
+        return LUNAR_MONTHS[mLunar.amantaIndex].name === targetMonth && !mLunar.isAdhika;
+      }
+      return false;
+    };
 
     // Check Sun Rashi crossing (Sankranti) on this civil day
     const localStart = localDateTimeToUtc(dateKey, '00:00', location.ianaTimezone);
@@ -265,48 +283,145 @@ export function computeYearFestivals(
           ? 'Daylong fast for spousal wellbeing, broken upon offering Arghya to the rising Moon.'
           : 'Monthly evening fast honoring Lord Ganesha, broken after sighting the Moon.',
         nirnayaNote: 'Krishna Chaturthi prevailing at local Moonrise.',
+        moonriseTime: moonrise ?? undefined,
+      });
+    } else if (
+      amantaMonth === 'Ashwin' &&
+      !lunar.isAdhika &&
+      (tSunrise === 18 || tMadhyahna === 18 || tPradosh === 18)
+    ) {
+      // Kshaya / early-ending Krishna Chaturthi fallback (e.g. ends shortly before moonrise)
+      saveFallback({
+        id: 'karwa-chauth',
+        name: 'Karwa Chauth / Sankashti Chaturthi',
+        sanskrit: 'करवा चौथ',
+        dateKey,
+        category: 'major',
+        description: 'Daylong fast for spousal wellbeing, broken upon offering Arghya to the rising Moon.',
+        nirnayaNote: 'Ashwin (Kartika Purnimanta) Krishna Chaturthi prevails during the day (ends before moonrise).',
+        moonriseTime: moonrise ?? undefined,
       });
     }
 
     // ---- Kshaya-safe Ugadi / Gudi Padwa / Chaitra Navaratri Day 1 ----
-    // Handles cases where Shukla Pratipada begins after sunrise and ends before next sunrise (e.g., 2026-03-19)
-    if (tSunrise === 0 || tMadhyahna === 0) {
-      const refForChaitra = tSunrise === 0 ? sunrise : madhyahna;
-      const refLunar = computeLunarMonthInfo(refForChaitra, 0, {
-        ...options,
-        calendarSystem: 'amanta',
+    if (matchesMonthAndTithi('Chaitra', 0)) {
+      pushUnique({
+        id: 'ugadi-gudi-padwa',
+        name: 'Chaitra Navaratri · Ugadi / Gudi Padwa',
+        sanskrit: 'गुड़ी पड़वा / उगादि',
+        dateKey,
+        category: 'major',
+        description: 'Traditional Lunar New Year and first day of spring Navaratri (Ghatasthapana).',
+        nirnayaNote:
+          tSunrise === 0
+            ? 'Chaitra Shukla Pratipada prevailing at local sunrise.'
+            : 'Chaitra Shukla Pratipada (Kshaya/midday rule) prevailing during local day.',
       });
-      if (LUNAR_MONTHS[refLunar.amantaIndex].name === 'Chaitra' && !refLunar.isAdhika) {
-        pushUnique({
-          id: 'ugadi-gudi-padwa',
-          name: 'Chaitra Navaratri · Ugadi / Gudi Padwa',
-          sanskrit: 'गुड़ी पड़वा / उगादि',
-          dateKey,
-          category: 'major',
-          description: 'Traditional Lunar New Year and first day of spring Navaratri (Ghatasthapana).',
-          nirnayaNote:
-            tSunrise === 0
-              ? 'Chaitra Shukla Pratipada prevailing at local sunrise.'
-              : 'Chaitra Shukla Pratipada (Kshaya/midday rule) prevailing during local day.',
-        });
-      }
     }
 
-    // ---- Major Annual Lunar Festivals (Amanta month canonical rules) ----
-    if (!lunar.isAdhika) {
-      // Basant Panchami (Magha Shukla 5)
-      if (amantaMonth === 'Magha' && tSunrise === 4) {
-        pushUnique({
-          id: 'basant-panchami',
-          name: 'Basant Panchami (Saraswati Puja)',
-          sanskrit: 'वसन्त पञ्चमी',
-          dateKey,
-          category: 'major',
-          description: 'Festival of wisdom, music, learning, and the arrival of spring.',
-          nirnayaNote: 'Magha Shukla Panchami prevailing at sunrise / Purvahna.',
-        });
-      }
+    // ---- Kshaya-safe Sharad Navaratri Begins (Ashwin Shukla 1) ----
+    if (matchesMonthAndTithi('Ashwin', 0)) {
+      pushUnique({
+        id: 'sharad-navaratri',
+        name: 'Sharad Navaratri Begins',
+        sanskrit: 'शरद नवरात्रि',
+        dateKey,
+        category: 'major',
+        description: 'Nine sacred nights celebrating Goddess Durga and the victory of light.',
+        nirnayaNote:
+          tSunrise === 0
+            ? 'Ashwin Shukla Pratipada prevailing at local sunrise.'
+            : 'Ashwin Shukla Pratipada (Kshaya/midday rule) prevailing during local day.',
+      });
+    }
 
+    // ---- Kshaya-safe Annual Shukla Major Festivals ----
+    if (matchesMonthAndTithi('Magha', 4)) {
+      pushUnique({
+        id: 'basant-panchami',
+        name: 'Basant Panchami (Saraswati Puja)',
+        sanskrit: 'वसन्त पञ्चमी',
+        dateKey,
+        category: 'major',
+        description: 'Festival of wisdom, music, learning, and the arrival of spring.',
+        nirnayaNote: 'Magha Shukla Panchami prevailing at sunrise / Purvahna.',
+      });
+    }
+
+    if (matchesMonthAndTithi('Vaishakha', 2)) {
+      pushUnique({
+        id: 'akshaya-tritiya',
+        name: 'Akshaya Tritiya',
+        sanskrit: 'अक्षय तृतीया',
+        dateKey,
+        category: 'major',
+        description: 'Self-auspicious day (Swayam Siddha Muhurat) for charity, gold, and lasting starts.',
+        nirnayaNote: 'Vaishakha Shukla Tritiya prevailing at local morning.',
+      });
+    }
+
+    if (matchesMonthAndTithi('Shravana', 4)) {
+      pushUnique({
+        id: 'nag-panchami',
+        name: 'Nag Panchami',
+        sanskrit: 'नाग पञ्चमी',
+        dateKey,
+        category: 'major',
+        description: 'Traditional worship honoring the serpent deities and ecological balance.',
+        nirnayaNote: 'Shravana Shukla Panchami prevailing at local sunrise / midday.',
+      });
+    }
+
+    if (matchesMonthAndTithi('Ashwin', 7)) {
+      pushUnique({
+        id: 'durga-ashtami',
+        name: 'Maha Ashtami (Durga Ashtami)',
+        sanskrit: 'महा अष्टमी',
+        dateKey,
+        category: 'major',
+        description: 'Sacred eighth day of Sharad Navaratri honoring Mahagauri and Kanya Puja.',
+        nirnayaNote: 'Ashwin Shukla Ashtami prevailing at sunrise / midday.',
+      });
+    }
+
+    if (matchesMonthAndTithi('Kartika', 0)) {
+      pushUnique({
+        id: 'govardhan-puja',
+        name: 'Govardhan Puja (Annakut)',
+        sanskrit: 'गोवर्धन पूजा',
+        dateKey,
+        category: 'major',
+        description: 'Gratitude to nature, sacred food offerings, and Gujarati New Year (Bestu Varas).',
+        nirnayaNote: 'Kartika Shukla Pratipada prevailing at local sunrise / midday.',
+      });
+    }
+
+    if (matchesMonthAndTithi('Kartika', 1)) {
+      pushUnique({
+        id: 'bhai-dooj',
+        name: 'Bhai Dooj (Yama Dwitiya)',
+        sanskrit: 'भाई दूज',
+        dateKey,
+        category: 'major',
+        description: 'Celebrating the sacred affection and prayers between brothers and sisters.',
+        nirnayaNote: 'Kartika Shukla Dwitiya.',
+      });
+    }
+
+    if (matchesMonthAndTithi('Margashirsha', 10)) {
+      pushUnique({
+        id: 'geeta-jayanti',
+        name: 'Geeta Jayanti',
+        sanskrit: 'गीता जयन्ती',
+        dateKey,
+        category: 'major',
+        description: 'Sacred anniversary of the Bhagavad Gita revealed on Mokshada Ekadashi.',
+        nirnayaNote: 'Margashirsha Shukla Ekadashi.',
+      });
+    }
+
+    // ---- Major Annual Lunar Festivals (Kaal-specific rules) ----
+    if (!lunar.isAdhika) {
       // Maha Shivaratri (Magha Krishna 14 in Amanta / Phalguna Krishna 14 in Purnimanta at Nishita Kaal)
       if (amantaMonth === 'Magha' && tNishita === 28) {
         pushUnique({
@@ -320,8 +435,8 @@ export function computeYearFestivals(
         });
       }
 
-      // Holi / Dhulandi (Phalguna Krishna 1 in Amanta / Chaitra Krishna 1 in Purnimanta)
-      if (amantaMonth === 'Phalguna' && tSunrise === 15) {
+      // Holi / Dhulandi (Phalguna Krishna 1 in Amanta / Chaitra Krishna 1 in Purnimanta) — Kshaya-safe
+      if (matchesMonthAndTithi('Phalguna', 15)) {
         pushUnique({
           id: 'holi-dhulandi',
           name: 'Holi (Rangwali / Dhulandi)',
@@ -344,31 +459,15 @@ export function computeYearFestivals(
           description: 'Celebration of Lord Rama’s birth at solar noon (Madhyahna Kaal).',
           nirnayaNote: 'Chaitra Shukla Navami prevailing at local Madhyahna.',
         });
-      }
-
-      // Akshaya Tritiya (Vaishakha Shukla 3)
-      if (amantaMonth === 'Vaishakha' && tSunrise === 2) {
-        pushUnique({
-          id: 'akshaya-tritiya',
-          name: 'Akshaya Tritiya',
-          sanskrit: 'अक्षय तृतीया',
+      } else if (amantaMonth === 'Chaitra' && (tSunrise === 8 || tAparahna === 8)) {
+        saveFallback({
+          id: 'ram-navami',
+          name: 'Rama Navami',
+          sanskrit: 'राम नवमी',
           dateKey,
           category: 'major',
-          description: 'Self-auspicious day (Swayam Siddha Muhurat) for charity, gold, and lasting starts.',
-          nirnayaNote: 'Vaishakha Shukla Tritiya prevailing at local morning.',
-        });
-      }
-
-      // Nag Panchami (Shravana Shukla 5)
-      if (amantaMonth === 'Shravana' && tSunrise === 4) {
-        pushUnique({
-          id: 'nag-panchami',
-          name: 'Nag Panchami',
-          sanskrit: 'नाग पञ्चमी',
-          dateKey,
-          category: 'major',
-          description: 'Traditional worship honoring the serpent deities and ecological balance.',
-          nirnayaNote: 'Shravana Shukla Panchami prevailing at local sunrise.',
+          description: 'Celebration of Lord Rama’s birth at solar noon (Madhyahna Kaal).',
+          nirnayaNote: 'Chaitra Shukla Navami (tight boundary / sunrise-afternoon fallback).',
         });
       }
 
@@ -398,32 +497,6 @@ export function computeYearFestivals(
         });
       }
 
-      // Sharad Navaratri Start (Ashwin Shukla 1)
-      if (amantaMonth === 'Ashwin' && tSunrise === 0) {
-        pushUnique({
-          id: 'sharad-navaratri',
-          name: 'Sharad Navaratri Begins',
-          sanskrit: 'शरद नवरात्रि',
-          dateKey,
-          category: 'major',
-          description: 'Nine sacred nights celebrating Goddess Durga and the victory of light.',
-          nirnayaNote: 'Ashwin Shukla Pratipada prevailing at local sunrise.',
-        });
-      }
-
-      // Durga Ashtami (Ashwin Shukla 8)
-      if (amantaMonth === 'Ashwin' && tSunrise === 7) {
-        pushUnique({
-          id: 'durga-ashtami',
-          name: 'Maha Ashtami (Durga Ashtami)',
-          sanskrit: 'महा अष्टमी',
-          dateKey,
-          category: 'major',
-          description: 'Sacred eighth day of Sharad Navaratri honoring Mahagauri and Kanya Puja.',
-          nirnayaNote: 'Ashwin Shukla Ashtami prevailing at sunrise.',
-        });
-      }
-
       // Vijayadashami / Dussehra (Ashwin Shukla 10 at Aparahna Vyapini)
       if (amantaMonth === 'Ashwin' && tAparahna === 9) {
         pushUnique({
@@ -448,6 +521,16 @@ export function computeYearFestivals(
           description: 'First day of Deepawali honoring Dhanvantari (health) and Goddess Lakshmi.',
           nirnayaNote: 'Krishna Trayodashi (Kartika Purnimanta / Ashwin Amanta) prevailing at local Pradosh Kaal.',
         });
+      } else if (amantaMonth === 'Ashwin' && (tSunrise === 27 || tMadhyahna === 27 || tAparahna === 27)) {
+        saveFallback({
+          id: 'dhanteras',
+          name: 'Dhanteras (Dhanatrayodashi)',
+          sanskrit: 'धनतेरस',
+          dateKey,
+          category: 'major',
+          description: 'First day of Deepawali honoring Dhanvantari (health) and Goddess Lakshmi.',
+          nirnayaNote: 'Krishna Trayodashi (Kartika Purnimanta / Ashwin Amanta) prevailing during the day.',
+        });
       }
 
       // Diwali (Kartika Amavasya in Purnimanta = Ashwin Amavasya in Amanta at Pradosh Kaal)
@@ -461,46 +544,24 @@ export function computeYearFestivals(
           description: 'Festival of Lights—Lakshmi-Ganesha Puja during local Pradosh Kaal.',
           nirnayaNote: 'Amavasya (Kartika Purnimanta / Ashwin Amanta) prevailing during local Pradosh Kaal.',
         });
-      }
-
-      // Govardhan Puja (Kartika Shukla 1)
-      if (amantaMonth === 'Kartika' && tSunrise === 0) {
-        pushUnique({
-          id: 'govardhan-puja',
-          name: 'Govardhan Puja (Annakut)',
-          sanskrit: 'गोवर्धन पूजा',
+      } else if (amantaMonth === 'Ashwin' && (tSunrise === 29 || tMadhyahna === 29 || tAparahna === 29)) {
+        saveFallback({
+          id: 'diwali',
+          name: 'Diwali (Lakshmi Puja)',
+          sanskrit: 'दीपावली',
           dateKey,
           category: 'major',
-          description: 'Gratitude to nature, sacred food offerings, and Gujarati New Year (Bestu Varas).',
-          nirnayaNote: 'Kartika Shukla Pratipada prevailing at local sunrise.',
+          description: 'Festival of Lights—Lakshmi-Ganesha Puja during local Pradosh Kaal.',
+          nirnayaNote: 'Amavasya (Kartika Purnimanta / Ashwin Amanta) prevailing during the day.',
         });
       }
+    }
+  }
 
-      // Bhai Dooj (Kartika Shukla 2)
-      if (amantaMonth === 'Kartika' && tSunrise === 1) {
-        pushUnique({
-          id: 'bhai-dooj',
-          name: 'Bhai Dooj (Yama Dwitiya)',
-          sanskrit: 'भाई दूज',
-          dateKey,
-          category: 'major',
-          description: 'Celebrating the sacred affection and prayers between brothers and sisters.',
-          nirnayaNote: 'Kartika Shukla Dwitiya.',
-        });
-      }
-
-      // Geeta Jayanti (Margashirsha Shukla 11)
-      if (amantaMonth === 'Margashirsha' && tSunrise === 10) {
-        pushUnique({
-          id: 'geeta-jayanti',
-          name: 'Geeta Jayanti',
-          sanskrit: 'गीता जयन्ती',
-          dateKey,
-          category: 'major',
-          description: 'Sacred anniversary of the Bhagavad Gita revealed on Mokshada Ekadashi.',
-          nirnayaNote: 'Margashirsha Shukla Ekadashi.',
-        });
-      }
+  // Include any Kshaya / tight-boundary fallbacks whose primary Kaal was skipped
+  for (const [id, ev] of fallbackMajor.entries()) {
+    if (!addedAnnualMajorIds.has(id)) {
+      pushUnique(ev);
     }
   }
 
