@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  Building2,
   Calendar,
   ChevronDown,
   Compass,
@@ -21,9 +22,11 @@ import { FestivalsPage } from './pages/FestivalsPage';
 import { MuhuratPage } from './pages/MuhuratPage';
 import { KundaliPage } from './pages/KundaliPage';
 import { FamilySankalpaPage } from './pages/FamilySankalpaPage';
+import { TempleStudioPage } from './pages/TempleStudioPage';
 import { OnboardingModal } from './components/OnboardingModal';
 import { CityPickerModal } from './components/CityPickerModal';
 import { LegalModal } from './components/LegalModal';
+import { TempleEmbedWidget } from './components/TempleEmbedWidget';
 
 const NAV_ITEMS: { id: AppView; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: 'today', label: 'Today', icon: Sun },
@@ -154,6 +157,21 @@ const Shell: React.FC = () => {
 
             <button
               type="button"
+              onClick={() => setView('studio')}
+              title="Temple Embed Widget & Printable Annual PDF"
+              className="hidden sm:flex items-center gap-1 px-2.5 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer"
+              style={{
+                background: view === 'studio' ? 'var(--accent-soft)' : 'var(--card)',
+                borderColor: view === 'studio' ? 'var(--accent)' : 'var(--card-border)',
+                color: view === 'studio' ? 'var(--accent)' : 'var(--ink)',
+              }}
+            >
+              <Building2 className="w-3.5 h-3.5" />
+              <span className="hidden xl:inline">Temples</span>
+            </button>
+
+            <button
+              type="button"
               onClick={openOnboarding}
               title="Tradition & Guided Setup"
               className="hidden sm:flex p-2 rounded-xl border cursor-pointer"
@@ -173,6 +191,7 @@ const Shell: React.FC = () => {
         {view === 'muhurat' && <MuhuratPage />}
         {view === 'kundali' && <KundaliPage />}
         {view === 'family' && <FamilySankalpaPage />}
+        {view === 'studio' && <TempleStudioPage />}
       </main>
 
       {/* Footer (visible on desktop & mobile above bottom nav) */}
@@ -190,7 +209,18 @@ const Shell: React.FC = () => {
             </span>
             <span>Drik Ganita · Zero Tracking · Zero Ads</span>
           </div>
-          <div className="flex items-center gap-4 font-semibold">
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 font-semibold">
+            <button
+              type="button"
+              onClick={() => setView('studio')}
+              className="inline-flex items-center gap-1 hover:underline cursor-pointer"
+              style={{ color: 'var(--accent)' }}
+            >
+              <Building2 className="w-3.5 h-3.5" /> Temples &amp; PDF
+            </button>
+            <a href="./directory/" className="hover:underline">
+              City Directory
+            </a>
             <button
               type="button"
               onClick={() => setLegalOpen(true)}
@@ -242,6 +272,14 @@ const Shell: React.FC = () => {
 };
 
 export function App() {
+  const isEmbedWidget =
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('embed') === 'widget';
+
+  if (isEmbedWidget) {
+    return <TempleEmbedWidget />;
+  }
+
   return (
     <AppProvider>
       <Shell />

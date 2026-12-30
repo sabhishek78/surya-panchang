@@ -17,7 +17,7 @@ import {
   type SunriseMode,
 } from '@surya/panchang-core';
 
-export type AppView = 'today' | 'calendar' | 'festivals' | 'muhurat' | 'kundali' | 'family';
+export type AppView = 'today' | 'calendar' | 'festivals' | 'muhurat' | 'kundali' | 'family' | 'studio';
 export type ThemeMode = 'parchment' | 'night';
 
 interface PersistedState {
@@ -84,7 +84,7 @@ function loadInitialState(): PersistedState {
 
 function loadInitialView(): AppView {
   const v = new URLSearchParams(window.location.search).get('view') as AppView | null;
-  const allowed: AppView[] = ['today', 'calendar', 'festivals', 'muhurat', 'kundali', 'family'];
+  const allowed: AppView[] = ['today', 'calendar', 'festivals', 'muhurat', 'kundali', 'family', 'studio'];
   return v && allowed.includes(v) ? v : 'today';
 }
 
@@ -234,6 +234,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       muhurat: `Shubh Muhurat Finder — ${location.name} | Surya Panchang`,
       kundali: `Vedic Kundali, Dasha & Ashtakoota Milan | Surya Panchang`,
       family: `Daily Sankalpa & Family Lunar Anniversaries | Surya Panchang`,
+      studio: `Temple Embed Widget & Printable Annual Panchang PDF | Surya Panchang`,
     };
     document.title = viewTitles[view];
   }, [location.id, location.name, dateKey, view, panchangDay.tithi.name]);

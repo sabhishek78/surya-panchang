@@ -5,8 +5,10 @@ import { readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 
 function collectDistFiles(dir: string, root: string, out: string[] = []): string[] {
+  const skipDirs = new Set(['panchang', 'ekadashi', 'festivals', 'eclipses', 'diwali', 'directory']);
   for (const entry of readdirSync(dir)) {
-    if (entry === 'sw.js') continue;
+    if (entry === 'sw.js' || entry === 'sitemap.xml' || entry === 'robots.txt') continue;
+    if (dir === root && skipDirs.has(entry)) continue;
     const full = join(dir, entry);
     if (statSync(full).isDirectory()) {
       collectDistFiles(full, root, out);
